@@ -5,6 +5,7 @@ export const idlFactory = ({ IDL }) => {
     'create' : IDL.Func([ImageObject], [ImageId], []),
     'delete' : IDL.Func([ImageId], [], []),
     'getImageById' : IDL.Func([ImageId], [IDL.Opt(ImageObject)], ['query']),
+    'verifyImage' : IDL.Func([ImageObject, ImageObject], [IDL.Bool], ['query']),
   });
 };
 export const init = ({ IDL }) => { return []; };

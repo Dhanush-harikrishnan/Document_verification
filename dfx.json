@@ -1,12 +1,5 @@
 {
   "canisters": {
-    "hello": {
-      "main": "backend/service/Hello.mo",
-      "type": "motoko",
-      "declarations": {
-        "node_compatibility": true
-      }
-    },
     "image": {
       "main": "backend/service/Image.mo",
       "type": "motoko",
@@ -14,8 +7,8 @@
         "node_compatibility": true
       }
     },
-    "hello_assets": {
-      "dependencies": ["hello"],
+    "verification_assets": {
+      "dependencies": ["image"],
       "frontend": {
         "entrypoint": "out/index.html"
       },

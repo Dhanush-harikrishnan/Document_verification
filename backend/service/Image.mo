@@ -1,10 +1,8 @@
-import Nat "mo:base/Nat";
-import Nat32 "mo:base/Nat32";
 import Trie "mo:base/Trie";
-import Text "mo:base/Text";
 
 import ImageType "../model/ImageType";
 import ImageStoreHelper "../helper/ImageStoreHelper";
+import Sha256 "../helper/Sha256";
 
 actor ImageBucket {
 
@@ -19,6 +17,11 @@ actor ImageBucket {
     imageObjectStore := ImageStoreHelper.addNewImage(imageObjectStore, image, imageId);
 
     return imageId;
+  };
+
+  // Verifies if two images are the same using SHA256
+  public query func verifyImage(image1: ImageObject, image2: ImageObject) : async Bool {
+    return Sha256.isSameDocument(image1, image2);
   };
 
   public query func getImageById(id: ImageId) : async ?ImageObject {

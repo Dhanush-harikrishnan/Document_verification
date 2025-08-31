@@ -1,14 +1,15 @@
 {
-  "name": "nextjs_ic_template",
-  "version": "0.6.0",
-  "author": "Henry Chan",
-  "description": "Next.js Internet Computer Starter Template",
+  "name": "document_verification_system",
+  "version": "1.0.0",
+  "author": "Document Verification Team",
+  "description": "Secure document verification system using blockchain technology",
   "keywords": [
-    "nextjs",
+    "document verification",
+    "blockchain",
     "internet computer",
     "icp",
-    "starter",
-    "dfinity"
+    "sha256",
+    "security"
   ],
   "scripts": {
     "dev": "next dev",
@@ -18,7 +19,6 @@
     "lint:fix": "next lint --fix",
     "export": "next build",
     "declaration:generate": "dfx generate",
-    "sync:hello": "DFX_NETWORK=local && rsync -avr .dfx/$(echo ${DFX_NETWORK:-'**'})/canisters/hello --exclude='idl/' --exclude='*.wasm' --delete ui/declarations",
     "sync:image": "DFX_NETWORK=local && rsync -avr .dfx/$(echo ${DFX_NETWORK:-'**'})/canisters/image --exclude='idl/' --exclude='*.wasm' --delete ui/declarations"
   },
   "devDependencies": {
