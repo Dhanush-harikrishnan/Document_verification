@@ -7,8 +7,15 @@
         "node_compatibility": true
       }
     },
+    "certificate": {
+      "main": "backend/service/Certificate.mo",
+      "type": "motoko",
+      "declarations": {
+        "node_compatibility": true
+      }
+    },
     "verification_assets": {
-      "dependencies": ["image"],
+      "dependencies": ["image", "certificate"],
       "frontend": {
         "entrypoint": "out/index.html"
       },

@@ -1,0 +1,41 @@
+type Result_1 = 
+ variant {
+   err: CertificateError;
+   ok;
+ };
+type Result = 
+ variant {
+   err: CertificateError;
+   ok: bool;
+ };
+type CertificateId = text;
+type CertificateError = 
+ variant {
+   AlreadyExists;
+   InvalidHash;
+   NotFound;
+   Unauthorized;
+ };
+service : {
+  certificateExists: (CertificateId) -> (bool) query;
+  getCertificateInfo: (CertificateId) ->
+   (opt
+     record {
+       exists: bool;
+       issueTimestamp: int;
+       issuingInstitution: principal;
+     }) query;
+  getCertificatesByInstitution: (principal) -> (vec CertificateId) query;
+  getOfficialHash: (CertificateId) -> (opt text) query;
+  getTotalCertificates: () -> (nat) query;
+  storeCertificate: (CertificateId, text) -> (Result_1);
+  verifyCertificate: (CertificateId, text) -> (Result) query;
+  verifyMultipleCertificates: (vec record {
+                                     CertificateId;
+                                     text;
+                                   }) ->
+   (vec record {
+          CertificateId;
+          bool;
+        }) query;
+}
