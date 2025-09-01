@@ -1,4 +1,5 @@
 import Head from "next/head"
+import Link from "next/link"
 import { DebugAuth } from "../ui/components/DebugAuth"
 
 export default function DebugPage() {
@@ -16,18 +17,18 @@ export default function DebugPage() {
       <div style={{ marginTop: "2rem", background: "#fff3cd", padding: "1rem", borderRadius: "8px" }}>
         <h3>📋 Testing Instructions:</h3>
         <ol>
-          <li>Click "🔐 Test Login" to open Internet Identity</li>
+          <li>Click &quot;🔐 Test Login&quot; to open Internet Identity</li>
           <li>Create or use existing Internet Identity</li>
           <li>Check if authentication data appears in debug info</li>
-          <li>Test "🔓 Test Logout" to clear session</li>
+          <li>Test &quot;🔓 Test Logout&quot; to clear session</li>
           <li>Go back to main page and try uploading certificates</li>
         </ol>
       </div>
       
       <div style={{ marginTop: "1rem" }}>
-        <a href="/" style={{ color: "#007bff", textDecoration: "none" }}>
+        <Link href="/" style={{ color: "#007bff", textDecoration: "none" }}>
           ← Back to Main Application
-        </a>
+        </Link>
       </div>
     </div>
   )

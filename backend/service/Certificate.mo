@@ -58,7 +58,7 @@ actor Certificate {
 
     // Check if certificate already exists
     switch (certificateStore.get(certificateId)) {
-      case (?existing) { return #err(#AlreadyExists); };
+      case (?_) { return #err(#AlreadyExists); };
       case null {
         // Create new certificate record
         let newRecord: CertificateRecord = {
