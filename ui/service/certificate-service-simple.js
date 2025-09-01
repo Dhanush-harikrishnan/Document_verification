@@ -7,13 +7,28 @@ export const testFunction = () => {
 }
 
 // Simple certificate service for testing
+// Store certificates in memory for testing
+const certificateStore = new Map()
+
 export const certificateService = {
-  async storeCertificate(certificateId, documentHash) {
+  async storeCertificate(certificateId, documentHash, metadata = {}) {
     try {
       console.log("Simple service: Storing certificate:", certificateId, "Hash:", documentHash)
+      console.log("Metadata:", metadata)
       
-      // For now, just simulate success
-      await new Promise(resolve => setTimeout(resolve, 1000)) // Simulate delay
+      // Store the certificate with its hash and metadata
+      certificateStore.set(certificateId, {
+        documentHash,
+        timestamp: Date.now(),
+        issuingInstitution: metadata.institutionCode ? `${metadata.institutionCode} Institution` : "Unknown Institution",
+        uploader: metadata.uploader || "Anonymous",
+        studentId: metadata.studentId,
+        courseCode: metadata.courseCode,
+        graduationYear: metadata.graduationYear
+      })
+      
+      // Simulate delay
+      await new Promise(resolve => setTimeout(resolve, 1000))
       
       return { 
         success: true, 
@@ -34,13 +49,29 @@ export const certificateService = {
       // Simulate verification delay
       await new Promise(resolve => setTimeout(resolve, 1000))
       
-      // For testing, let's say any certificate with "RMK" in ID is valid
-      const isValid = certificateId.includes("RMK")
+      // Check if certificate exists in store
+      const storedCert = certificateStore.get(certificateId)
+      
+      if (!storedCert) {
+        return { 
+          success: true, 
+          isValid: false,
+          message: "Certificate not found in blockchain"
+        }
+      }
+      
+      // Compare hashes - this is the key fix!
+      const isValid = storedCert.documentHash === providedHash
+      
+      console.log("Hash comparison:")
+      console.log("  Stored hash:", storedCert.documentHash)
+      console.log("  Provided hash:", providedHash)
+      console.log("  Match:", isValid)
       
       return { 
         success: true, 
         isValid: isValid,
-        message: isValid ? "Certificate is valid" : "Certificate not found or invalid"
+        message: isValid ? "Certificate is valid and hashes match" : "Certificate found but document has been modified (hash mismatch)"
       }
     } catch (error) {
       console.error("Error in simple verifyCertificate:", error)
@@ -55,12 +86,14 @@ export const certificateService = {
       // Simulate info retrieval
       await new Promise(resolve => setTimeout(resolve, 500))
       
-      if (certificateId.includes("RMK")) {
+      const storedCert = certificateStore.get(certificateId)
+      
+      if (storedCert) {
         return {
           success: true,
           data: {
-            issuingInstitution: "RMK Engineering College",
-            issueTimestamp: Date.now() * 1000000, // Convert to nanoseconds like IC
+            issuingInstitution: storedCert.issuingInstitution,
+            issueTimestamp: storedCert.timestamp * 1000000, // Convert to nanoseconds like IC
             exists: true
           }
         }
@@ -79,10 +112,12 @@ export const certificateService = {
       
       await new Promise(resolve => setTimeout(resolve, 500))
       
-      if (certificateId.includes("RMK")) {
+      const storedCert = certificateStore.get(certificateId)
+      
+      if (storedCert) {
         return {
           success: true,
-          hash: "abc123def456789012345678901234567890123456789012345678901234567890"
+          hash: storedCert.documentHash
         }
       } else {
         return { success: false, error: "Certificate not found" }
@@ -99,7 +134,7 @@ export const certificateService = {
       
       await new Promise(resolve => setTimeout(resolve, 300))
       
-      const exists = certificateId.includes("RMK")
+      const exists = certificateStore.has(certificateId)
       return { success: true, exists: exists }
     } catch (error) {
       console.error("Error in simple certificateExists:", error)
@@ -113,7 +148,7 @@ export const certificateService = {
       
       await new Promise(resolve => setTimeout(resolve, 300))
       
-      return { success: true, total: 42 }
+      return { success: true, total: certificateStore.size }
     } catch (error) {
       console.error("Error in simple getTotalCertificates:", error)
       return { success: false, error: error.message }
@@ -126,7 +161,11 @@ export const certificateService = {
       
       await new Promise(resolve => setTimeout(resolve, 800))
       
-      const results = verifications.map(([id, hash]) => [id, id.includes("RMK")])
+      const results = verifications.map(([id, hash]) => {
+        const storedCert = certificateStore.get(id)
+        const isValid = storedCert && storedCert.documentHash === hash
+        return [id, isValid]
+      })
       return { success: true, results: results }
     } catch (error) {
       console.error("Error in simple verifyMultipleCertificates:", error)

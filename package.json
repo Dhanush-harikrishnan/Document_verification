@@ -29,7 +29,9 @@
   },
   "dependencies": {
     "@dfinity/agent": "^2.3.0",
+    "@dfinity/auth-client": "^2.3.0",
     "@dfinity/candid": "^2.3.0",
+    "@dfinity/identity": "^2.3.0",
     "@dfinity/principal": "^2.3.0",
     "assert": "^2.1.0",
     "buffer": "^6.0.3",

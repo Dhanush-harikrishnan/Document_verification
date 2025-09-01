@@ -1,30 +1,34 @@
-import React from 'react'
-
-// Test all imports individually
-console.log("=== Testing Certificate Service Import ===")
-
-try {
-  const service1 = require("../service/certificate-service")
-  console.log("Require default:", service1.default)
-  console.log("Require named:", service1.certificateService)
-} catch (error) {
-  console.error("Require error:", error.message)
-}
-
-try {
-  import("../service/certificate-service").then(module => {
-    console.log("Dynamic import default:", module.default)
-    console.log("Dynamic import named:", module.certificateService)
-  })
-} catch (error) {
-  console.error("Dynamic import error:", error.message)
-}
+import Head from "next/head"
+import { DebugAuth } from "../ui/components/DebugAuth"
 
 export default function DebugPage() {
   return (
-    <div style={{ padding: '20px' }}>
-      <h1>Debug Certificate Service Import</h1>
-      <p>Check browser console for import test results</p>
+    <div style={{ padding: '20px', maxWidth: '800px', margin: '0 auto' }}>
+      <Head>
+        <title>Debug - Internet Identity | Certificate Verification System</title>
+      </Head>
+      
+      <h1>🔧 Debug Page - Internet Identity</h1>
+      <p>Use this page to test Internet Identity authentication functionality</p>
+      
+      <DebugAuth />
+      
+      <div style={{ marginTop: "2rem", background: "#fff3cd", padding: "1rem", borderRadius: "8px" }}>
+        <h3>📋 Testing Instructions:</h3>
+        <ol>
+          <li>Click "🔐 Test Login" to open Internet Identity</li>
+          <li>Create or use existing Internet Identity</li>
+          <li>Check if authentication data appears in debug info</li>
+          <li>Test "🔓 Test Logout" to clear session</li>
+          <li>Go back to main page and try uploading certificates</li>
+        </ol>
+      </div>
+      
+      <div style={{ marginTop: "1rem" }}>
+        <a href="/" style={{ color: "#007bff", textDecoration: "none" }}>
+          ← Back to Main Application
+        </a>
+      </div>
     </div>
   )
 }
