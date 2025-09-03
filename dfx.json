@@ -26,6 +26,13 @@
         "node_compatibility": true
       }
     },
+    "zkp_certificate": {
+      "main": "backend/ZKPCertificate.mo",
+      "type": "motoko",
+      "declarations": {
+        "node_compatibility": true
+      }
+    },
     "verification_assets": {
       "dependencies": ["image", "certificate"],
       "frontend": {

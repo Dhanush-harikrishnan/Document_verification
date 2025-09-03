@@ -1,651 +1,376 @@
-import { useState } from "react"
-import { useDropzone } from "react-dropzone"
-import { certificateService } from "../service/certificate-service-simple"
-import { 
-  generateSHA256Hash, 
-  formatTimestamp,
-  isValidCertificateFile,
-  isValidSHA256Hash 
-} from "../utils/certificate"
+import { useState, useCallback } from 'react';
+import { useDropzone } from 'react-dropzone';
+import zkpCertificateService from '../service/zkp-certificate-service.js';
+import { generateSHA256Hash } from '../utils/certificate.js';
 
-export const VerificationSection = () => {
-  const [loading, setLoading] = useState("")
-  const [verifyFile, setVerifyFile] = useState(null)
-  const [verifyCertId, setVerifyCertId] = useState("")
-  const [verifyResult, setVerifyResult] = useState(null)
+export const VerificationSection = ({ isAuthenticated, identity }) => {
+  const [certificateId, setCertificateId] = useState('');
+  const [uploadedFile, setUploadedFile] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [verificationResult, setVerificationResult] = useState(null);
+  const [error, setError] = useState('');
 
-  // Dropzone for certificate verification
-  const verifyDropzone = useDropzone({
-    maxFiles: 1,
+  const onDrop = useCallback((acceptedFiles) => {
+    if (acceptedFiles.length > 0) {
+      const file = acceptedFiles[0];
+      if (file.size > 1048576) { // 1MB limit
+        setError('File size too large. Maximum allowed size is 1MB');
+        return;
+      }
+      setUploadedFile(file);
+      setError('');
+      setVerificationResult(null);
+    }
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
     accept: {
-      "application/pdf": [".pdf"],
-      "image/png": [".png"],
-      "image/jpeg": [".jpg", ".jpeg"]
+      'application/pdf': ['.pdf'],
+      'image/png': ['.png'],
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/jpg': ['.jpg']
     },
-    onDrop: async acceptedFiles => {
-      if (acceptedFiles.length > 0) {
-        const file = acceptedFiles[0]
-        if (isValidCertificateFile(file)) {
-          setVerifyFile(file)
-          setVerifyResult(null) // Clear previous results
-        } else {
-          alert("Please upload a valid certificate file (PDF, PNG, or JPEG)")
-        }
-      }
-    }
-  })
+    multiple: false
+  });
 
-  // Verify certificate against blockchain
-  async function verifyCertificate() {
-    if (!verifyFile || !verifyCertId) {
-      alert("Please upload a certificate and enter certificate ID")
-      return
+  const handleVerification = async () => {
+    if (!certificateId.trim()) {
+      setError('Please enter a certificate ID');
+      return;
     }
 
-    setLoading("Verifying certificate against blockchain...")
-    
+    if (!uploadedFile) {
+      setError('Please upload the certificate document');
+      return;
+    }
+
     try {
-      console.log("Starting verification for file:", verifyFile.name)
-      console.log("File size:", verifyFile.size, "bytes")
-      console.log("File type:", verifyFile.type)
-      
-      // Generate hash of uploaded file
-      const providedHash = await generateSHA256Hash(verifyFile)
-      
-      console.log("Verifying Certificate ID:", verifyCertId)
-      console.log("Provided Hash:", providedHash)
-      
-      // Validate hash format
-      if (!isValidSHA256Hash(providedHash)) {
-        throw new Error("Generated hash is invalid format")
-      }
-      
-      // Verify against blockchain
-      const result = await certificateService.verifyCertificate(verifyCertId, providedHash)
-      
-      if (result.success) {
-        // Get additional certificate info
-        const infoResult = await certificateService.getCertificateInfo(verifyCertId)
-        
-        setVerifyResult({
-          success: true,
-          isValid: result.isValid,
-          certificateId: verifyCertId,
-          providedHash: providedHash,
-          fileName: verifyFile.name,
-          fileSize: verifyFile.size,
-          timestamp: new Date().toISOString(),
-          certificateInfo: infoResult.success ? infoResult.data : null,
-          message: result.message
-        })
-      } else {
-        setVerifyResult({
-          success: false,
-          error: result.error,
-          certificateId: verifyCertId,
-          fileName: verifyFile.name
-        })
-      }
-      
-    } catch (error) {
-      console.error("Error verifying certificate:", error)
-      setVerifyResult({
-        success: false,
-        error: `Verification failed: ${error.message}`,
-        certificateId: verifyCertId,
-        fileName: verifyFile.name
-      })
-    }
-    
-    setLoading("")
-  }
+      setLoading(true);
+      setError('');
+      setVerificationResult(null);
 
-  const clearForm = () => {
-    setVerifyFile(null)
-    setVerifyCertId("")
-    setVerifyResult(null)
-  }
+      // Generate hash of uploaded document
+      const documentHash = await generateSHA256Hash(uploadedFile);
+      console.log('Generated document hash:', documentHash);
+
+      // Initialize service with identity if authenticated
+      if (isAuthenticated && identity) {
+        await zkpCertificateService.setIdentity(identity);
+      }
+
+      // First, try to get the certificate details
+      const certResult = await zkpCertificateService.getCertificate(certificateId);
+      
+      if (!certResult.success) {
+        setError(`Certificate not found: ${certResult.error}`);
+        return;
+      }
+
+      const certificate = certResult.certificate;
+      
+      // Compare the document hash
+      const hashMatches = certificate.documentHash === documentHash;
+      
+      // Verify through the blockchain
+      const verifyResult = await zkpCertificateService.verifyCertificateExists(certificateId, documentHash);
+      
+      if (!verifyResult.success) {
+        setError(`Verification failed: ${verifyResult.error}`);
+        return;
+      }
+
+      const isValid = verifyResult.exists && hashMatches;
+
+      setVerificationResult({
+        isValid,
+        certificate,
+        documentHash,
+        storedHash: certificate.documentHash,
+        hashMatches,
+        blockchainVerified: verifyResult.exists,
+        uploadedFileName: uploadedFile.name,
+        verifiedAt: new Date().toISOString()
+      });
+
+    } catch (err) {
+      console.error('Verification error:', err);
+      setError('Verification failed: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resetForm = () => {
+    setCertificateId('');
+    setUploadedFile(null);
+    setVerificationResult(null);
+    setError('');
+  };
 
   return (
-    <div className="verification-section">
-      <div className="section-header">
-        <h2>🔍 Verify Certificate</h2>
-        <p>Verify the authenticity of any certificate stored on the blockchain</p>
+    <div className="section">
+      <div className="sectionHeader">
+        <h2 className="sectionTitle">🔍 Verify Certificate</h2>
+        <p className="sectionSubtitle">Upload the original certificate document to verify its authenticity against blockchain records</p>
       </div>
 
-      <div className="verification-form">
-        {/* Certificate ID Input */}
-        <div className="form-group">
-          <label>Certificate ID</label>
-          <input
-            type="text"
-            value={verifyCertId}
-            onChange={(e) => setVerifyCertId(e.target.value.trim())}
-            placeholder="Enter the certificate ID (e.g., RMK-2021001-CSE-2024)"
-            className="cert-id-input"
-          />
-          <small className="help-text">
-            The certificate ID is provided when a certificate is uploaded to the blockchain
-          </small>
+      <div className="card">
+        <div className="cardHeader">
+          <h3 className="cardTitle">Document Verification</h3>
         </div>
-
-        {/* Certificate Upload */}
-        <div className="form-group">
-          <label>Certificate Document</label>
-          <div 
-            {...verifyDropzone.getRootProps()} 
-            className={`dropzone ${verifyDropzone.isDragActive ? 'active' : ''} ${verifyFile ? 'has-file' : ''}`}
-          >
-            <input {...verifyDropzone.getInputProps()} />
-            {verifyFile ? (
-              <div className="file-info">
-                <span className="file-icon">📄</span>
-                <div className="file-details">
-                  <p><strong>{verifyFile.name}</strong></p>
-                  <p>{(verifyFile.size / 1024).toFixed(1)} KB</p>
-                </div>
-                <button 
-                  className="remove-file"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setVerifyFile(null)
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <div className="dropzone-content">
-                <span className="upload-icon">📁</span>
-                <p>Drop certificate here or click to browse</p>
-                <small>Supports PDF, PNG, JPEG files</small>
-              </div>
-            )}
+        <div className="cardContent">
+          {/* Certificate ID Input */}
+          <div className="formGroup">
+            <label className="label labelRequired">Certificate ID</label>
+            <input
+              type="text"
+              value={certificateId}
+              onChange={(e) => setCertificateId(e.target.value.trim())}
+              placeholder="Enter certificate ID (e.g., RMK_2024_123456_CSE)"
+              className="input"
+            />
+            <small style={{color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: 'var(--space-xs)'}}>
+              The certificate ID is shown when uploading or viewing certificates
+            </small>
           </div>
-        </div>
 
-        {/* Action Buttons */}
-        <div className="action-buttons">
-          <button 
-            className="btn primary large"
-            onClick={verifyCertificate}
-            disabled={loading || !verifyFile || !verifyCertId}
-          >
-            {loading ? "⏳ Verifying..." : "🔐 Verify Certificate"}
-          </button>
-          
-          {(verifyFile || verifyCertId || verifyResult) && (
-            <button 
-              className="btn secondary"
-              onClick={clearForm}
-              disabled={loading}
+          {/* Document Upload */}
+          <div className="formGroup">
+            <label className="label labelRequired">Certificate Document</label>
+            <div 
+              {...getRootProps()} 
+              className={`dropzone ${isDragActive ? 'dropzoneActive' : ''} ${uploadedFile ? 'dropzoneAccepted' : ''}`}
             >
-              🗑️ Clear Form
-            </button>
-          )}
-        </div>
-
-        {/* Verification Results */}
-        {verifyResult && (
-          <div className="verification-results">
-            <div className={`result-card ${verifyResult.success && verifyResult.isValid ? 'success' : 'error'}`}>
-              {verifyResult.success ? (
-                <>
-                  <h4>
-                    {verifyResult.isValid ? '✅ Certificate VERIFIED' : '❌ Certificate INVALID'}
-                  </h4>
-                  <div className="result-details">
-                    <div className="detail-row">
-                      <span className="label">Certificate ID:</span>
-                      <code className="value">{verifyResult.certificateId}</code>
-                    </div>
-                    <div className="detail-row">
-                      <span className="label">Document Hash:</span>
-                      <code className="value hash">{verifyResult.providedHash}</code>
-                    </div>
-                    <div className="detail-row">
-                      <span className="label">File:</span>
-                      <span className="value">{verifyResult.fileName} ({(verifyResult.fileSize / 1024).toFixed(1)} KB)</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="label">Verified:</span>
-                      <span className="value">{new Date(verifyResult.timestamp).toLocaleString()}</span>
-                    </div>
-                    
-                    {verifyResult.certificateInfo && (
-                      <div className="certificate-info">
-                        <h5>📜 Certificate Information</h5>
-                        <div className="detail-row">
-                          <span className="label">Issuing Institution:</span>
-                          <span className="value">{verifyResult.certificateInfo.issuingInstitution}</span>
-                        </div>
-                        <div className="detail-row">
-                          <span className="label">Issue Date:</span>
-                          <span className="value">{formatTimestamp(verifyResult.certificateInfo.issueTimestamp)}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="verification-status">
-                      {verifyResult.isValid ? (
-                        <div className="success-message">
-                          <p className="status-icon">🎉</p>
-                          <div>
-                            <p><strong>Certificate is Authentic!</strong></p>
-                            <p>This certificate matches the official record stored on the blockchain. The document has not been tampered with.</p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="error-message">
-                          <p className="status-icon">⚠️</p>
-                          <div>
-                            <p><strong>Certificate is Invalid!</strong></p>
-                            <p>{verifyResult.message || "This certificate does not match the official record. It may be tampered with, fraudulent, or the wrong file."}</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+              <input {...getInputProps()} />
+              {uploadedFile ? (
+                <div className="dropzoneContent" style={{flexDirection: 'row', gap: 'var(--space-md)'}}>
+                  <span style={{fontSize: '2rem'}}>📄</span>
+                  <div style={{textAlign: 'left', flex: 1}}>
+                    <div className="dropzoneText">{uploadedFile.name}</div>
+                    <div className="dropzoneSubtext">{(uploadedFile.size / 1024).toFixed(1)} KB</div>
                   </div>
-                </>
+                  <button 
+                    className="button buttonDanger buttonSmall"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setUploadedFile(null);
+                      setVerificationResult(null);
+                    }}
+                    style={{minWidth: 'auto', padding: 'var(--space-sm)'}}
+                  >
+                    ✕
+                  </button>
+                </div>
               ) : (
-                <>
-                  <h4>❌ Verification Failed</h4>
-                  <div className="error-details">
-                    <div className="detail-row">
-                      <span className="label">Error:</span>
-                      <span className="value error-text">{verifyResult.error}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="label">Certificate ID:</span>
-                      <span className="value">{verifyResult.certificateId}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="label">File:</span>
-                      <span className="value">{verifyResult.fileName}</span>
-                    </div>
-                  </div>
-                </>
+                <div className="dropzoneContent">
+                  <span className="dropzoneIcon">📁</span>
+                  <div className="dropzoneText">Drop certificate document here or click to browse</div>
+                  <div className="dropzoneSubtext">Supports: PDF, PNG, JPEG (Max 1MB)</div>
+                </div>
               )}
             </div>
           </div>
-        )}
 
-        {/* Information Panel */}
-        <div className="info-panel">
-          <h3>ℹ️ How Verification Works</h3>
-          <div className="info-steps">
-            <div className="step">
-              <span className="step-number">1</span>
-              <div className="step-content">
-                <h4>Enter Certificate ID</h4>
-                <p>Provide the unique certificate identifier given during upload</p>
-              </div>
+          {error && (
+            <div className="alert alertError">
+              <div>{error}</div>
             </div>
-            <div className="step">
-              <span className="step-number">2</span>
-              <div className="step-content">
-                <h4>Upload Document</h4>
-                <p>Upload the certificate file you want to verify</p>
-              </div>
-            </div>
-            <div className="step">
-              <span className="step-number">3</span>
-              <div className="step-content">
-                <h4>Blockchain Verification</h4>
-                <p>The system generates a hash of your file and compares it with the hash stored on the blockchain</p>
-              </div>
-            </div>
-            <div className="step">
-              <span className="step-number">4</span>
-              <div className="step-content">
-                <h4>Get Results</h4>
-                <p>Receive instant verification results showing if the certificate is authentic</p>
-              </div>
-            </div>
+          )}
+
+          <div style={{display: 'flex', gap: 'var(--space-md)', flexWrap: 'wrap'}}>
+            <button 
+              onClick={handleVerification}
+              disabled={loading || !certificateId.trim() || !uploadedFile}
+              className={`button ${loading ? 'buttonSecondary' : 'buttonPrimary'} buttonLarge`}
+              style={{flex: 1}}
+            >
+              {loading ? (
+                <div style={{display: 'flex', alignItems: 'center', gap: 'var(--space-sm)'}}>
+                  <div className="spinner"></div>
+                  Verifying...
+                </div>
+              ) : (
+                <>🔐 Verify Certificate</>
+              )}
+            </button>
+            
+            <button 
+              onClick={resetForm}
+              className="button buttonSecondary"
+              disabled={loading}
+            >
+              � Reset
+            </button>
           </div>
         </div>
       </div>
 
-      <style jsx>{`
-        .verification-section {
-          max-width: 800px;
-          margin: 0 auto;
-          padding: 2rem;
-        }
+      {/* Verification Result */}
+      {verificationResult && (
+        <div className="card">
+          <div className="cardHeader">
+            <h3 className="cardTitle">
+              <span style={{fontSize: '1.5rem'}}>
+                {verificationResult.isValid ? '✅' : '❌'}
+              </span>
+              Verification Result
+            </h3>
+          </div>
+          <div className="cardContent">
+            <div className={`alert ${verificationResult.isValid ? 'alertSuccess' : 'alertError'}`}>
+              <div>
+                <strong>
+                  {verificationResult.isValid 
+                    ? 'Certificate is VALID and AUTHENTIC' 
+                    : 'Certificate is INVALID or TAMPERED'
+                  }
+                </strong>
+                <p style={{margin: 'var(--space-sm) 0 0 0'}}>
+                  {verificationResult.isValid 
+                    ? 'The uploaded document matches the blockchain record exactly.'
+                    : 'The uploaded document does not match the stored certificate or the certificate was not found.'
+                  }
+                </p>
+              </div>
+            </div>
 
-        .section-header {
-          text-align: center;
-          margin-bottom: 2rem;
-        }
+            {/* Verification Details */}
+            <div className="formGrid">
+              <div className="listItemField">
+                <div className="listItemFieldLabel">Certificate ID</div>
+                <div className="listItemFieldValue" style={{fontFamily: 'var(--font-mono)'}}>{certificateId}</div>
+              </div>
+              
+              <div className="listItemField">
+                <div className="listItemFieldLabel">Uploaded File</div>
+                <div className="listItemFieldValue">{verificationResult.uploadedFileName}</div>
+              </div>
+              
+              <div className="listItemField">
+                <div className="listItemFieldLabel">Document Hash Match</div>
+                <div className="listItemFieldValue">
+                  <span className={`badge ${verificationResult.hashMatches ? 'badgeSuccess' : 'badgeError'}`}>
+                    {verificationResult.hashMatches ? '✅ Matches' : '❌ No Match'}
+                  </span>
+                </div>
+              </div>
+              
+              <div className="listItemField">
+                <div className="listItemFieldLabel">Blockchain Verification</div>
+                <div className="listItemFieldValue">
+                  <span className={`badge ${verificationResult.blockchainVerified ? 'badgeSuccess' : 'badgeError'}`}>
+                    {verificationResult.blockchainVerified ? '✅ Verified' : '❌ Not Found'}
+                  </span>
+                </div>
+              </div>
+              
+              <div className="listItemField">
+                <div className="listItemFieldLabel">Verified At</div>
+                <div className="listItemFieldValue">{new Date(verificationResult.verifiedAt).toLocaleString()}</div>
+              </div>
+            </div>
 
-        .section-header h2 {
-          color: #333;
-          margin-bottom: 0.5rem;
-        }
+            {/* Certificate Details (if valid) */}
+            {verificationResult.isValid && verificationResult.certificate && (
+              <>
+                <div style={{margin: 'var(--space-lg) 0', height: '1px', background: 'var(--border-color)'}}></div>
+                
+                <h4 style={{color: 'var(--text-primary)', marginBottom: 'var(--space-lg)'}}>Certificate Details</h4>
+                
+                <div className="formGrid">
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Student Name</div>
+                    <div className="listItemFieldValue">{verificationResult.certificate.metadata?.studentName || 'N/A'}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Institution</div>
+                    <div className="listItemFieldValue">{verificationResult.certificate.metadata?.institutionName || 'N/A'}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Course/Program</div>
+                    <div className="listItemFieldValue">{verificationResult.certificate.metadata?.courseType || 'N/A'}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Certificate Type</div>
+                    <div className="listItemFieldValue">{verificationResult.certificate.metadata?.certificateType || 'N/A'}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Issue Date</div>
+                    <div className="listItemFieldValue">{verificationResult.certificate.metadata?.issueDate || 'N/A'}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Grade/Result</div>
+                    <div className="listItemFieldValue">{verificationResult.certificate.metadata?.grade || 'N/A'}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Registration Number</div>
+                    <div className="listItemFieldValue">{verificationResult.certificate.metadata?.registrationNumber || 'N/A'}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Institution Code</div>
+                    <div className="listItemFieldValue">{verificationResult.certificate.metadata?.institutionCode || 'N/A'}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Stored On</div>
+                    <div className="listItemFieldValue">{new Date(Number(verificationResult.certificate.createdAt) / 1000000).toLocaleString()}</div>
+                  </div>
+                  
+                  <div className="listItemField">
+                    <div className="listItemFieldLabel">Status</div>
+                    <div className="listItemFieldValue">
+                      <span className={`badge ${verificationResult.certificate.isActive ? 'badgeSuccess' : 'badgeError'}`}>
+                        {verificationResult.certificate.isActive ? '✅ Active' : '❌ Inactive'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
 
-        .section-header p {
-          color: #666;
-          margin: 0;
-        }
+            {/* Hash Comparison Details */}
+            <div style={{margin: 'var(--space-lg) 0', height: '1px', background: 'var(--border-color)'}}></div>
+            
+            <h4 style={{color: 'var(--text-primary)', marginBottom: 'var(--space-lg)'}}>Hash Verification Details</h4>
+            
+            <div className="formGrid">
+              <div className="listItemField">
+                <div className="listItemFieldLabel">Uploaded Document Hash</div>
+                <div className="listItemFieldValue" style={{fontFamily: 'var(--font-mono)', fontSize: '0.8rem', wordBreak: 'break-all'}}>
+                  {verificationResult.documentHash}
+                </div>
+              </div>
+              
+              <div className="listItemField">
+                <div className="listItemFieldLabel">Stored Document Hash</div>
+                <div className="listItemFieldValue" style={{fontFamily: 'var(--font-mono)', fontSize: '0.8rem', wordBreak: 'break-all'}}>
+                  {verificationResult.storedHash}
+                </div>
+              </div>
+            </div>
 
-        .verification-form {
-          background: white;
-          padding: 2rem;
-          border-radius: 15px;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        .form-group {
-          margin-bottom: 1.5rem;
-        }
-
-        .form-group label {
-          display: block;
-          margin-bottom: 0.5rem;
-          font-weight: 600;
-          color: #333;
-        }
-
-        .cert-id-input {
-          width: 100%;
-          padding: 0.75rem;
-          border: 1px solid #dee2e6;
-          border-radius: 5px;
-          font-size: 1rem;
-          font-family: monospace;
-        }
-
-        .cert-id-input:focus {
-          outline: none;
-          border-color: #007bff;
-          box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
-        }
-
-        .help-text {
-          display: block;
-          margin-top: 0.25rem;
-          color: #6c757d;
-          font-size: 0.875rem;
-        }
-
-        .dropzone {
-          border: 2px dashed #dee2e6;
-          border-radius: 10px;
-          padding: 2rem;
-          text-align: center;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          background: #f8f9fa;
-        }
-
-        .dropzone:hover, .dropzone.active {
-          border-color: #007bff;
-          background: #e3f2fd;
-        }
-
-        .dropzone.has-file {
-          background: #e8f5e8;
-          border-color: #28a745;
-        }
-
-        .dropzone-content .upload-icon {
-          font-size: 3rem;
-          display: block;
-          margin-bottom: 1rem;
-        }
-
-        .file-info {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          justify-content: center;
-        }
-
-        .file-icon {
-          font-size: 2rem;
-        }
-
-        .file-details p {
-          margin: 0.25rem 0;
-        }
-
-        .remove-file {
-          background: #dc3545;
-          color: white;
-          border: none;
-          border-radius: 50%;
-          width: 24px;
-          height: 24px;
-          cursor: pointer;
-          font-size: 0.8rem;
-        }
-
-        .action-buttons {
-          display: flex;
-          gap: 1rem;
-          margin-bottom: 2rem;
-        }
-
-        .btn {
-          padding: 0.75rem 1.5rem;
-          border: none;
-          border-radius: 8px;
-          cursor: pointer;
-          font-weight: 600;
-          transition: all 0.3s ease;
-          text-align: center;
-          display: inline-block;
-          text-decoration: none;
-        }
-
-        .btn.primary {
-          background: #007bff;
-          color: white;
-          flex: 1;
-        }
-
-        .btn.primary:hover:not(:disabled) {
-          background: #0056b3;
-          transform: translateY(-2px);
-        }
-
-        .btn.secondary {
-          background: #6c757d;
-          color: white;
-        }
-
-        .btn.secondary:hover:not(:disabled) {
-          background: #545b62;
-        }
-
-        .btn.large {
-          padding: 1rem 2rem;
-          font-size: 1.1rem;
-        }
-
-        .btn:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-          transform: none;
-        }
-
-        .verification-results {
-          margin-bottom: 2rem;
-        }
-
-        .result-card {
-          padding: 1.5rem;
-          border-radius: 10px;
-          border-left: 4px solid;
-        }
-
-        .result-card.success {
-          background: #d4edda;
-          border-color: #28a745;
-        }
-
-        .result-card.error {
-          background: #f8d7da;
-          border-color: #dc3545;
-        }
-
-        .result-details {
-          margin-top: 1rem;
-        }
-
-        .detail-row {
-          display: flex;
-          margin-bottom: 0.75rem;
-          align-items: flex-start;
-          gap: 1rem;
-        }
-
-        .detail-row .label {
-          font-weight: 600;
-          min-width: 140px;
-          color: #495057;
-        }
-
-        .detail-row .value {
-          flex: 1;
-          word-break: break-word;
-        }
-
-        .detail-row code.value {
-          background: rgba(0,0,0,0.1);
-          padding: 0.25rem 0.5rem;
-          border-radius: 4px;
-          font-family: monospace;
-          font-size: 0.9rem;
-        }
-
-        .detail-row .hash {
-          font-size: 0.8rem;
-          word-break: break-all;
-        }
-
-        .certificate-info {
-          background: rgba(0,0,0,0.05);
-          padding: 1rem;
-          border-radius: 8px;
-          margin: 1rem 0;
-        }
-
-        .certificate-info h5 {
-          margin: 0 0 1rem 0;
-          color: #495057;
-        }
-
-        .verification-status {
-          margin-top: 1.5rem;
-          padding: 1rem;
-          border-radius: 8px;
-        }
-
-        .success-message {
-          background: rgba(40,167,69,0.1);
-          display: flex;
-          gap: 1rem;
-          align-items: flex-start;
-        }
-
-        .error-message {
-          background: rgba(220,53,69,0.1);
-          display: flex;
-          gap: 1rem;
-          align-items: flex-start;
-        }
-
-        .status-icon {
-          font-size: 1.5rem;
-          margin: 0;
-        }
-
-        .success-message p, .error-message p {
-          margin: 0.25rem 0;
-        }
-
-        .error-details .error-text {
-          color: #721c24;
-        }
-
-        .info-panel {
-          background: #f8f9fa;
-          padding: 1.5rem;
-          border-radius: 10px;
-          margin-top: 2rem;
-        }
-
-        .info-panel h3 {
-          margin: 0 0 1.5rem 0;
-          color: #495057;
-        }
-
-        .info-steps {
-          display: grid;
-          gap: 1rem;
-        }
-
-        .step {
-          display: flex;
-          gap: 1rem;
-          align-items: flex-start;
-        }
-
-        .step-number {
-          background: #007bff;
-          color: white;
-          width: 24px;
-          height: 24px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 0.875rem;
-          font-weight: 600;
-          flex-shrink: 0;
-        }
-
-        .step-content h4 {
-          margin: 0 0 0.25rem 0;
-          color: #333;
-          font-size: 1rem;
-        }
-
-        .step-content p {
-          margin: 0;
-          color: #666;
-          font-size: 0.9rem;
-        }
-
-        @media (max-width: 768px) {
-          .verification-section {
-            padding: 1rem;
-          }
-
-          .dropzone {
-            padding: 1.5rem;
-          }
-
-          .action-buttons {
-            flex-direction: column;
-          }
-
-          .detail-row {
-            flex-direction: column;
-            gap: 0.25rem;
-          }
-
-          .detail-row .label {
-            min-width: auto;
-          }
-
-          .verification-status {
-            flex-direction: column;
-            gap: 0.5rem;
-          }
-        }
-      `}</style>
+            <div className="alert alertInfo">
+              <div>
+                <strong>How Verification Works</strong>
+                <ul style={{margin: 'var(--space-sm) 0 0 var(--space-lg)', paddingLeft: 0}}>
+                  <li>The uploaded document is hashed using SHA-256 cryptographic algorithm</li>
+                  <li>This hash is compared with the hash stored on the blockchain</li>
+                  <li>If hashes match exactly, the document is authentic and unmodified</li>
+                  <li>Any change to the document would result in a completely different hash</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
-  )
-}
+  );
+};

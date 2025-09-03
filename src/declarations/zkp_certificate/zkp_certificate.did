@@ -1,0 +1,123 @@
+type ZKProofData = text;
+type SharedProof = 
+ record {
+   certificateId: CertificateId;
+   createdAt: int;
+   encryptedData: opt text;
+   expiresAt: int;
+   fieldsRevealed: vec text;
+   isPasswordProtected: bool;
+   owner: principal;
+   proofType: text;
+   recipient: opt text;
+   shareId: text;
+   viewCount: nat;
+   zkProof: ZKProofData;
+ };
+type ShareCertificateRequest = 
+ record {
+   certificateId: CertificateId;
+   expirationHours: nat;
+   fieldsToReveal: vec text;
+   password: opt text;
+   proofType: text;
+   recipientEmail: opt text;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: record {
+         content: blob;
+         fileName: text;
+         mimeType: text;
+       };
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: SharedProof;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: record {
+         createdAt: int;
+         expiresAt: int;
+         viewCount: nat;
+       };
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: Certificate;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: record {
+         proof: SharedProof;
+         revealedData: vec record {
+                             text;
+                             text;
+                           };
+       };
+ };
+type DocumentHash = text;
+type CreateCertificateRequest = 
+ record {
+   documentContent: opt blob;
+   documentHash: DocumentHash;
+   fileName: text;
+   fileSize: nat;
+   metadata: CertificateMetadata;
+   mimeType: text;
+ };
+type CertificateMetadata = 
+ record {
+   additionalData: vec record {
+                         text;
+                         text;
+                       };
+   certificateType: text;
+   courseType: text;
+   grade: text;
+   institutionCode: text;
+   institutionName: text;
+   issueDate: text;
+   registrationNumber: text;
+   studentName: text;
+ };
+type CertificateId = text;
+type Certificate = 
+ record {
+   createdAt: int;
+   documentContent: opt blob;
+   documentHash: DocumentHash;
+   fileName: text;
+   fileSize: nat;
+   id: CertificateId;
+   isActive: bool;
+   metadata: CertificateMetadata;
+   mimeType: text;
+   owner: principal;
+   updatedAt: int;
+   zkProofData: opt ZKProofData;
+ };
+service : {
+  cleanupExpiredShares: () -> (nat);
+  downloadDocument: (CertificateId) -> (Result_4);
+  generateZKProof: (ShareCertificateRequest) -> (Result_3);
+  getCertificate: (CertificateId) -> (Result_1);
+  getShareAnalytics: (text) -> (Result_2);
+  getSystemStats: () ->
+   (record {
+      activeCertificates: nat;
+      totalCertificates: nat;
+      totalSharedProofs: nat;
+    }) query;
+  getUserCertificates: () -> (vec Certificate);
+  storeCertificate: (CreateCertificateRequest) -> (Result_1);
+  updateCertificate: (CertificateId, CertificateMetadata) -> (Result_1);
+  verifyCertificateExists: (CertificateId, DocumentHash) -> (bool) query;
+  verifySharedProof: (text, opt text) -> (Result);
+}

@@ -282,38 +282,46 @@ export const UploadSection = () => {
         }
 
         .section-header h2 {
-          color: #333;
+          color: var(--text-primary);
           margin-bottom: 0.5rem;
+          font-weight: 700;
+          font-size: 2rem;
         }
 
         .section-header p {
-          color: #666;
+          color: var(--text-secondary);
           margin: 0;
+          font-size: 1.1rem;
         }
 
         .auth-required {
           text-align: center;
           padding: 3rem;
-          background: #f8f9fa;
-          border-radius: 15px;
-          border: 2px dashed #dee2e6;
+          background: var(--glass-background);
+          backdrop-filter: blur(12px);
+          border-radius: 20px;
+          border: 1px solid var(--border-color);
+          box-shadow: var(--shadow-soft);
         }
 
         .auth-message h3 {
-          color: #495057;
+          color: var(--text-primary);
           margin-bottom: 1rem;
+          font-weight: 600;
         }
 
         .auth-message p {
-          color: #6c757d;
+          color: var(--text-secondary);
           margin: 0;
         }
 
         .upload-form {
-          background: white;
+          background: var(--glass-background);
+          backdrop-filter: blur(12px);
           padding: 2rem;
-          border-radius: 15px;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+          border-radius: 20px;
+          border: 1px solid var(--border-color);
+          box-shadow: var(--shadow-soft);
         }
 
         .form-group {
@@ -324,7 +332,8 @@ export const UploadSection = () => {
           display: block;
           margin-bottom: 0.5rem;
           font-weight: 600;
-          color: #333;
+          color: var(--text-primary);
+          font-size: 0.95rem;
         }
 
         .form-row {
@@ -334,29 +343,43 @@ export const UploadSection = () => {
         }
 
         .dropzone {
-          border: 2px dashed #dee2e6;
-          border-radius: 10px;
+          border: 2px dashed var(--accent-color);
+          border-radius: 15px;
           padding: 2rem;
           text-align: center;
           cursor: pointer;
           transition: all 0.3s ease;
-          background: #f8f9fa;
+          background: var(--input-background);
+          backdrop-filter: blur(8px);
         }
 
         .dropzone:hover, .dropzone.active {
-          border-color: #007bff;
-          background: #e3f2fd;
+          border-color: var(--primary-color);
+          background: rgba(var(--primary-rgb), 0.1);
+          transform: translateY(-2px);
+          box-shadow: 0 8px 25px rgba(var(--primary-rgb), 0.15);
         }
 
         .dropzone.has-file {
-          background: #e8f5e8;
-          border-color: #28a745;
+          background: rgba(var(--success-rgb), 0.1);
+          border-color: var(--success-color);
         }
 
         .dropzone-content .upload-icon {
           font-size: 3rem;
           display: block;
           margin-bottom: 1rem;
+          color: var(--accent-color);
+        }
+
+        .dropzone-content p {
+          color: var(--text-primary);
+          font-weight: 500;
+          margin-bottom: 0.5rem;
+        }
+
+        .dropzone-content small {
+          color: var(--text-secondary);
         }
 
         .file-info {
@@ -368,70 +391,109 @@ export const UploadSection = () => {
 
         .file-icon {
           font-size: 2rem;
+          color: var(--success-color);
         }
 
         .file-details p {
           margin: 0.25rem 0;
+          color: var(--text-primary);
         }
 
         .remove-file {
-          background: #dc3545;
+          background: var(--error-color);
           color: white;
           border: none;
           border-radius: 50%;
-          width: 24px;
-          height: 24px;
+          width: 28px;
+          height: 28px;
           cursor: pointer;
-          font-size: 0.8rem;
+          font-size: 0.9rem;
+          transition: all 0.2s ease;
+        }
+
+        .remove-file:hover {
+          background: var(--error-hover);
+          transform: scale(1.1);
         }
 
         .certificate-details {
-          background: #f8f9fa;
+          background: var(--input-background);
+          backdrop-filter: blur(8px);
           padding: 1.5rem;
-          border-radius: 10px;
+          border-radius: 15px;
           margin: 1.5rem 0;
+          border: 1px solid var(--border-color);
         }
 
         input {
           width: 100%;
-          padding: 0.75rem;
-          border: 1px solid #dee2e6;
-          border-radius: 5px;
+          padding: 0.75rem 1rem;
+          border: 1px solid var(--border-color);
+          border-radius: 8px;
           font-size: 1rem;
+          background: var(--input-background);
+          color: var(--text-primary);
+          transition: all 0.3s ease;
+          backdrop-filter: blur(8px);
         }
 
         input:focus {
           outline: none;
-          border-color: #007bff;
-          box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+          border-color: var(--primary-color);
+          box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+          background: rgba(var(--background-rgb), 0.8);
+        }
+
+        input::placeholder {
+          color: var(--text-muted);
         }
 
         .btn {
           padding: 0.75rem 1.5rem;
           border: none;
-          border-radius: 8px;
+          border-radius: 12px;
           cursor: pointer;
           font-weight: 600;
           transition: all 0.3s ease;
           text-align: center;
           display: inline-block;
           text-decoration: none;
+          font-family: var(--font-primary);
+          position: relative;
+          overflow: hidden;
+        }
+
+        .btn::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+          transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+          left: 100%;
         }
 
         .btn.primary {
-          background: #007bff;
+          background: var(--gradient-primary);
           color: white;
+          box-shadow: var(--shadow-primary);
         }
 
         .btn.primary:hover:not(:disabled) {
-          background: #0056b3;
-          transform: translateY(-2px);
+          transform: translateY(-3px);
+          box-shadow: var(--shadow-primary-hover);
         }
 
         .btn.large {
           padding: 1rem 2rem;
           font-size: 1.1rem;
           width: 100%;
+          border-radius: 15px;
         }
 
         .btn:disabled {
@@ -440,51 +502,74 @@ export const UploadSection = () => {
           transform: none;
         }
 
+        .btn:disabled::before {
+          display: none;
+        }
+
         .upload-results {
           margin-top: 2rem;
         }
 
         .result-card {
           padding: 1.5rem;
-          border-radius: 10px;
+          border-radius: 15px;
           border-left: 4px solid;
+          background: var(--glass-background);
+          backdrop-filter: blur(12px);
+          border: 1px solid var(--border-color);
+          box-shadow: var(--shadow-soft);
         }
 
         .result-card.success {
-          background: #d4edda;
-          border-color: #28a745;
+          border-left-color: var(--success-color);
+          background: rgba(var(--success-rgb), 0.1);
         }
 
         .result-card.error {
-          background: #f8d7da;
-          border-color: #dc3545;
+          border-left-color: var(--error-color);
+          background: rgba(var(--error-rgb), 0.1);
+        }
+
+        .result-card h4 {
+          color: var(--text-primary);
+          margin-bottom: 1rem;
+          font-weight: 600;
         }
 
         .result-details p {
           margin: 0.5rem 0;
+          color: var(--text-primary);
+        }
+
+        .result-details strong {
+          color: var(--text-primary);
         }
 
         .result-details code {
-          background: rgba(0,0,0,0.1);
+          background: rgba(var(--accent-rgb), 0.2);
           padding: 0.25rem 0.5rem;
-          border-radius: 4px;
-          font-family: monospace;
+          border-radius: 6px;
+          font-family: var(--font-mono);
           word-break: break-all;
+          color: var(--accent-color);
+          border: 1px solid rgba(var(--accent-rgb), 0.3);
         }
 
         .success-message {
-          background: rgba(40,167,69,0.1);
+          background: rgba(var(--success-rgb), 0.15);
           padding: 1rem;
-          border-radius: 8px;
+          border-radius: 12px;
           margin-top: 1rem;
+          border: 1px solid rgba(var(--success-rgb), 0.3);
         }
 
         .success-message p {
           margin: 0.5rem 0;
+          color: var(--text-primary);
         }
 
         .error-details {
-          color: #721c24;
+          color: var(--error-color);
         }
 
         @media (max-width: 768px) {
@@ -492,17 +577,65 @@ export const UploadSection = () => {
             padding: 1rem;
           }
 
+          .section-header h2 {
+            font-size: 1.75rem;
+          }
+
+          .upload-form {
+            padding: 1.5rem;
+          }
+
           .form-row {
             grid-template-columns: 1fr;
+            gap: 1rem;
           }
 
           .dropzone {
             padding: 1.5rem;
           }
 
+          .dropzone-content .upload-icon {
+            font-size: 2.5rem;
+          }
+
           .file-info {
             flex-direction: column;
             gap: 0.5rem;
+          }
+
+          .certificate-details {
+            padding: 1rem;
+          }
+
+          .btn.large {
+            padding: 0.875rem 1.5rem;
+            font-size: 1rem;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .upload-section {
+            padding: 0.5rem;
+          }
+
+          .section-header {
+            margin-bottom: 1.5rem;
+          }
+
+          .section-header h2 {
+            font-size: 1.5rem;
+          }
+
+          .upload-form {
+            padding: 1rem;
+          }
+
+          .dropzone {
+            padding: 1rem;
+          }
+
+          .result-card {
+            padding: 1rem;
           }
         }
       `}</style>
