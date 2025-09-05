@@ -5,7 +5,7 @@ class ZKPCertificateService {
   constructor() {
     this.actor = null;
     this.agent = null;
-    this.canisterId = process.env.NEXT_PUBLIC_ZKP_CERTIFICATE_CANISTER_ID || 'b77ix-eeaaa-aaaaa-qaada-cai';
+    this.canisterId = process.env.NEXT_PUBLIC_ZKP_CERTIFICATE_CANISTER_ID || 'bw4dl-smaaa-aaaaa-qaacq-cai';
     this.initialized = false;
     this.initPromise = null;
   }

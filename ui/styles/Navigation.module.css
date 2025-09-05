@@ -9,7 +9,7 @@
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border-color);
   color: var(--text-primary);
-  padding: 1rem 0;
+  padding: 0.5rem 0;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -25,7 +25,7 @@
   justify-content: space-between;
   flex-wrap: nowrap;
   gap: var(--space-xl);
-  min-height: 70px;
+  min-height: 56px;
 }
 
 /* ================================
@@ -36,14 +36,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  min-width: 160px;
-  max-width: 200px;
+  min-width: 140px;
+  max-width: 180px;
   flex-shrink: 0;
   margin-right: var(--space-md);
 }
 
 .logoIcon {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   background: var(--gradient-primary);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -54,7 +54,7 @@
 
 .logoText h1 {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: var(--font-extrabold);
   letter-spacing: var(--tracking-tight);
   background: var(--gradient-primary);
@@ -66,7 +66,7 @@
 
 .logoText p {
   margin: 0.125rem 0 0 0;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: var(--font-medium);
   color: var(--text-secondary);
   letter-spacing: var(--tracking-wide);
@@ -83,13 +83,13 @@
   gap: 0.125rem;
   flex: 1;
   justify-content: center;
-  max-width: 550px;
+  max-width: 600px;
   margin: 0 var(--space-md);
   background: var(--glass-background);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-full);
-  padding: 0.25rem;
+  padding: 0.2rem;
   box-shadow: var(--shadow-sm);
 }
 
@@ -97,7 +97,7 @@
   background: transparent;
   border: none;
   color: var(--text-secondary);
-  padding: 0.625rem 1rem;
+  padding: 0.5rem 1rem;
   border-radius: var(--radius-full);
   cursor: pointer;
   font-family: var(--font-primary);
@@ -113,7 +113,9 @@
   min-width: fit-content;
   letter-spacing: var(--tracking-wide);
   white-space: nowrap;
-  flex-shrink: 1;
+  flex-shrink: 0;
+  flex-grow: 1;
+  max-width: 120px;
 }
 
 .tab::before {
@@ -139,6 +141,24 @@
   font-weight: var(--font-semibold);
   white-space: nowrap;
   font-size: 0.8rem;
+}
+
+/* Responsive text utilities */
+.tabTextShort {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .tabText {
+    display: none;
+  }
+  
+  .tabTextShort {
+    display: inline;
+    font-weight: var(--font-semibold);
+    white-space: nowrap;
+    font-size: 0.7rem;
+  }
 }
 
 .tab:hover:not(.active) {
@@ -208,12 +228,19 @@
 .userInfo {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   background: var(--glass-background);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
   padding: 0.5rem;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition-normal);
+}
+
+.userInfo:hover {
+  border-color: rgba(var(--primary-rgb), 0.3);
+  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.1);
 }
 
 .userDetails {
@@ -231,66 +258,148 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.3);
+  box-shadow: 
+    0 3px 10px rgba(var(--primary-rgb), 0.4),
+    0 1px 4px rgba(var(--primary-rgb), 0.2);
+  transition: var(--transition-fast);
+}
+
+.avatar:hover {
+  transform: scale(1.05);
+  box-shadow: 
+    0 4px 12px rgba(var(--primary-rgb), 0.5),
+    0 2px 6px rgba(var(--primary-rgb), 0.3);
 }
 
 .avatarIcon {
   font-size: 1.1rem;
   color: white;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
 }
 
 .userText {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
 .userLabel {
-  font-size: 0.75rem;
-  font-weight: var(--font-medium);
+  font-size: 0.8rem;
+  font-weight: var(--font-semibold);
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
+  line-height: 1;
 }
 
 .principal {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--text-primary);
   font-weight: var(--font-medium);
-  background: rgba(var(--accent-rgb), 0.1);
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(var(--accent-rgb), 0.2);
+  background: rgba(var(--accent-rgb), 0.15);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  letter-spacing: var(--tracking-wide);
+  transition: var(--transition-fast);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.principal:hover {
+  background: rgba(var(--accent-rgb), 0.2);
+  border-color: rgba(var(--accent-rgb), 0.4);
+  transform: translateY(-1px);
+}
+
+.principal::after {
+  content: '📋';
+  position: absolute;
+  right: 0.375rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  opacity: 0;
+  transition: var(--transition-fast);
+}
+
+.principal:hover::after {
+  opacity: 1;
 }
 
 .logoutBtn {
-  background: rgba(var(--error-rgb), 0.1);
+  background: rgba(var(--error-rgb), 0.12);
   border: 1px solid rgba(var(--error-rgb), 0.3);
   color: var(--error-color);
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-lg);
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-xl);
   cursor: pointer;
   font-family: var(--font-primary);
-  font-weight: var(--font-medium);
+  font-weight: var(--font-semibold);
   font-size: 0.8rem;
   transition: var(--transition-normal);
   display: flex;
   align-items: center;
-  gap: 0.375rem;
-  backdrop-filter: blur(4px);
+  gap: 0.5rem;
+  backdrop-filter: blur(8px);
+  letter-spacing: var(--tracking-wide);
+  position: relative;
+  overflow: hidden;
+  min-width: fit-content;
+  white-space: nowrap;
+}
+
+.logoutBtn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(var(--error-rgb), 0.1), transparent);
+  transition: left 0.4s ease;
 }
 
 .logoutBtn:hover:not(:disabled) {
   background: rgba(var(--error-rgb), 0.2);
   border-color: var(--error-color);
+  transform: translateY(-2px);
+  box-shadow: 
+    0 6px 16px rgba(var(--error-rgb), 0.25),
+    0 2px 8px rgba(var(--error-rgb), 0.15);
+}
+
+.logoutBtn:hover::before {
+  left: 100%;
+}
+
+.logoutBtn:active {
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(var(--error-rgb), 0.2);
 }
 
 .logoutBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
+}
+
+.btnIcon {
+  font-size: 1rem;
+  transition: var(--transition-fast);
+  filter: drop-shadow(0 1px 2px rgba(var(--error-rgb), 0.3));
+}
+
+.btnText {
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+
+.logoutBtn:hover .btnIcon {
+  transform: scale(1.1) rotate(-5deg);
 }
 
 /* ================================
@@ -300,25 +409,40 @@
 .authActions {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-lg);
 }
 
 .authInfo {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: var(--font-medium);
+  background: rgba(var(--info-rgb), 0.08);
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(var(--info-rgb), 0.2);
+  backdrop-filter: blur(8px);
+  transition: var(--transition-fast);
+}
+
+.authInfo:hover {
+  background: rgba(var(--info-rgb), 0.12);
+  border-color: rgba(var(--info-rgb), 0.3);
+  transform: translateY(-1px);
 }
 
 .infoIcon {
-  font-size: 1rem;
-  opacity: 0.8;
+  font-size: 1.1rem;
+  opacity: 0.9;
+  filter: drop-shadow(0 1px 2px rgba(var(--info-rgb), 0.3));
 }
 
 .infoText {
   white-space: nowrap;
+  letter-spacing: var(--tracking-wide);
+  font-weight: var(--font-semibold);
 }
 
 .loginBtn {
@@ -330,15 +454,19 @@
   cursor: pointer;
   font-family: var(--font-primary);
   font-weight: var(--font-semibold);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   transition: var(--transition-normal);
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  box-shadow: var(--shadow-primary);
+  box-shadow: 
+    var(--shadow-primary),
+    0 4px 12px rgba(var(--primary-rgb), 0.3);
   letter-spacing: var(--tracking-wide);
   position: relative;
   overflow: hidden;
+  min-width: fit-content;
+  white-space: nowrap;
 }
 
 .loginBtn::before {
@@ -348,8 +476,8 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  transition: left 0.5s;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  transition: left 0.5s ease;
 }
 
 .loginBtn:hover::before {
@@ -357,8 +485,37 @@
 }
 
 .loginBtn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-primary-hover);
+  transform: translateY(-3px);
+  box-shadow: 
+    0 8px 20px rgba(var(--primary-rgb), 0.4),
+    0 4px 12px rgba(var(--primary-rgb), 0.25),
+    var(--shadow-primary);
+}
+
+.loginBtn:active {
+  transform: translateY(-1px);
+}
+
+.loginBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btnIcon {
+  font-size: 1.1rem;
+  transition: var(--transition-fast);
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+}
+
+.btnText {
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.loginBtn:hover .btnIcon {
+  transform: scale(1.15) rotate(5deg);
 }
 
 .loginBtn:active {
@@ -422,14 +579,15 @@
   }
   
   .tabs {
-    max-width: 450px;
+    max-width: 500px;
     margin: 0 var(--space-sm);
   }
   
   .tab {
-    padding: 0.5rem 0.8rem;
+    padding: 0.5rem 0.9rem;
     font-size: 0.75rem;
     gap: 0.25rem;
+    max-width: 110px;
   }
   
   .tabIcon {
@@ -438,6 +596,8 @@
   
   .tabText {
     font-size: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .authSection {
@@ -449,7 +609,7 @@
 
 @media (max-width: 768px) {
   .navigation {
-    padding: 0.75rem 0;
+    padding: 0.4rem 0;
   }
   
   .container {
@@ -473,12 +633,23 @@
     max-width: none;
     margin: 0;
     padding: 0.2rem;
+    gap: 0.1rem;
   }
   
   .tab {
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.6rem;
     font-size: 0.7rem;
-    gap: 0.25rem;
+    gap: 0.2rem;
+    max-width: none;
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .tabText {
+    font-size: 0.7rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   
   .authSection {
@@ -493,12 +664,46 @@
     display: none;
   }
   
+  .userInfo {
+    padding: 0.5rem;
+    gap: var(--space-sm);
+  }
+  
   .userDetails {
-    gap: 0.5rem;
+    gap: 0.625rem;
+    padding: 0 0.375rem;
+  }
+  
+  .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .avatarIcon {
+    font-size: 1.1rem;
+  }
+  
+  .userLabel {
+    font-size: 0.75rem;
   }
   
   .principal {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+    padding: 0.2rem 0.4rem;
+  }
+  
+  .logoutBtn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    gap: 0.375rem;
+  }
+  
+  .btnIcon {
+    font-size: 0.9rem;
+  }
+  
+  .btnText {
+    font-size: 0.8rem;
   }
 }
 
@@ -520,33 +725,41 @@
   }
   
   .logoText p {
-    font-size: 0.7rem;
+    font-size: 0.6rem;
   }
   
   .tabs {
-    padding: 0.25rem;
-    gap: 0.125rem;
+    gap: 0.05rem;
+    padding: 0.15rem;
   }
   
   .tab {
-    padding: 0.625rem 1rem;
-    font-size: 0.8rem;
-  }
-  
-  .tabText {
-    display: none;
+    padding: 0.4rem 0.4rem;
+    font-size: 0.65rem;
+    gap: 0.15rem;
+    flex-direction: column;
+    min-height: 50px;
   }
   
   .tabIcon {
-    font-size: 1.1rem;
+    font-size: 0.9rem;
+  }
+  
+  .tabText {
+    font-size: 0.6rem;
+    line-height: 1;
+    text-align: center;
+    max-width: none;
   }
   
   .userInfo {
     padding: 0.375rem;
+    gap: var(--space-sm);
   }
   
   .userDetails {
-    gap: 0.375rem;
+    gap: 0.5rem;
+    padding: 0 0.25rem;
   }
   
   .avatar {
@@ -556,6 +769,29 @@
   
   .avatarIcon {
     font-size: 1rem;
+  }
+  
+  .userLabel {
+    font-size: 0.7rem;
+  }
+  
+  .principal {
+    font-size: 0.75rem;
+    padding: 0.15rem 0.35rem;
+  }
+  
+  .logoutBtn {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.75rem;
+    gap: 0.25rem;
+  }
+  
+  .btnText {
+    display: none;
+  }
+  
+  .btnIcon {
+    font-size: 1.1rem;
   }
   
   .userText {

@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import zkpCertificateService from "../service/zkp-certificate-service.js";
 import { generateSHA256Hash } from "../utils/certificate";
-import styles from "../styles/Home.module.css";
 
 export const EnhancedUploadSection = ({ isAuthenticated, identity }) => {
   const [loading, setLoading] = useState(false);
@@ -179,192 +178,223 @@ export const EnhancedUploadSection = ({ isAuthenticated, identity }) => {
   }
 
   return (
-    <div className="section">
-      <div className="sectionHeader">
-        <h2 className="sectionTitle">Upload Certificate to Blockchain</h2>
-        <p className="sectionSubtitle">Store your certificate securely on the Internet Computer blockchain with zero-knowledge proof capabilities</p>
-      </div>
-
-      <div className="card">
-        <div className="cardHeader">
-          <h3 className="cardTitle">
-            📄 Document Upload
-          </h3>
+    <>
+      <div className="section">
+        <div className="sectionHeader">
+          <h2 className="sectionTitle">Certificate Upload & Blockchain Storage</h2>
+          <p className="sectionSubtitle">Securely store your certificates on the Internet Computer blockchain with advanced zero-knowledge proof capabilities</p>
         </div>
-        <div className="cardContent">
-          {/* File Upload */}
-          <div className="formGroup">
-            <label className="label labelRequired">Certificate File</label>
-            <div 
-              {...dropzone.getRootProps()} 
-              className={`dropzone ${dropzone.isDragActive ? 'dropzoneActive' : ''} ${uploadFile ? 'dropzoneAccepted' : ''}`}
-            >
-              <input {...dropzone.getInputProps()} />
-              <div className="dropzoneContent">
-                <div className="dropzoneIcon">
-                  {uploadFile ? '✅' : '📄'}
-                </div>
-                {uploadFile ? (
-                  <div style={{textAlign: 'center'}}>
-                    <div className="dropzoneText">File Selected: {uploadFile.name}</div>
-                    <div className="dropzoneSubtext">Size: {(uploadFile.size / 1024 / 1024).toFixed(2)} MB</div>
-                    <div className="dropzoneSubtext">Click to change file</div>
-                  </div>
-                ) : (
-                  <div style={{textAlign: 'center'}}>
-                    <div className="dropzoneText">Drag & drop certificate file here</div>
-                    <div className="dropzoneSubtext">Supports: PDF, PNG, JPEG (Max 1MB)</div>
-                    <div className="dropzoneSubtext">Click to browse files</div>
-                  </div>
-                )}
-              </div>
-            </div>
+
+        <div className="card">
+          <div className="cardHeader">
+            <h3 className="cardTitle">📄 Document Upload</h3>
+            <p className="cardSubtitle">Upload your certificate file and provide metadata for blockchain storage</p>
           </div>
-
-          {/* Certificate Metadata Form */}
-          <div className="formGrid">
+          <div className="cardContent">
+            {/* File Upload */}
             <div className="formGroup">
-              <label className="label labelRequired">Student Name</label>
-              <input
-                type="text"
-                value={formData.studentName}
-                onChange={(e) => handleInputChange('studentName', e.target.value)}
-                placeholder="Full name as on certificate"
-                className="input"
-                required
-              />
-            </div>
-
-            <div className="formGroup">
-              <label className="label labelRequired">Institution Name</label>
-              <input
-                type="text"
-                value={formData.institutionName}
-                onChange={(e) => handleInputChange('institutionName', e.target.value)}
-                placeholder="Name of issuing institution"
-                className="input"
-                required
-              />
-            </div>
-
-            <div className="formGroup">
-              <label className="label labelRequired">Course/Program</label>
-              <input
-                type="text"
-                value={formData.courseType}
-                onChange={(e) => handleInputChange('courseType', e.target.value)}
-                placeholder="e.g., Bachelor of Technology"
-                className="input"
-                required
-              />
-            </div>
-
-            <div className="formGroup">
-              <label className="label labelRequired">Issue Date</label>
-              <input
-                type="date"
-                value={formData.issueDate}
-                onChange={(e) => handleInputChange('issueDate', e.target.value)}
-                className="input"
-                required
-              />
-            </div>
-
-            <div className="formGroup">
-              <label className="label">Grade/Result</label>
-              <input
-                type="text"
-                value={formData.grade}
-                onChange={(e) => handleInputChange('grade', e.target.value)}
-                placeholder="e.g., First Class, A+, 85%"
-                className="input"
-              />
-            </div>
-
-            <div className="formGroup">
-              <label className="label labelRequired">Registration Number</label>
-              <input
-                type="text"
-                value={formData.registrationNumber}
-                onChange={(e) => handleInputChange('registrationNumber', e.target.value)}
-                placeholder="Certificate registration/roll number"
-                className="input"
-                required
-              />
-            </div>
-
-            <div className="formGroup">
-              <label className="label">Institution Code</label>
-              <input
-                type="text"
-                value={formData.institutionCode}
-                onChange={(e) => handleInputChange('institutionCode', e.target.value)}
-                placeholder="e.g., RANCHI_UNIVERSITY"
-                className="input"
-              />
-            </div>
-
-            <div className="formGroup">
-              <label className="label">Certificate Type</label>
-              <select
-                value={formData.certificateType}
-                onChange={(e) => handleInputChange('certificateType', e.target.value)}
-                className="select"
+              <label className="label labelRequired">Certificate File</label>
+              <div 
+                {...dropzone.getRootProps()} 
+                className={`dropzone ${dropzone.isDragActive ? 'dropzoneActive' : ''} ${uploadFile ? 'dropzoneAccepted' : ''}`}
               >
-                <option value="Degree Certificate">Degree Certificate</option>
-                <option value="Diploma Certificate">Diploma Certificate</option>
-                <option value="Marksheet">Marksheet</option>
-                <option value="Transcript">Transcript</option>
-                <option value="Professional Certificate">Professional Certificate</option>
-                <option value="Course Completion">Course Completion</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Additional Data Fields */}
-          <div className="formGroup">
-            <label className="label">Additional Information (Optional)</label>
-            <div className="formRow">
-              <input
-                type="text"
-                placeholder="Field name (e.g., Branch)"
-                className="input"
-                onBlur={(e) => {
-                  if (e.target.value && e.target.nextSibling?.value) {
-                    handleAdditionalDataChange(e.target.value, e.target.nextSibling.value);
-                  }
-                }}
-              />
-              <input
-                type="text"
-                placeholder="Field value (e.g., Computer Science)"
-                className="input"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <div className="alert alertError">
-              <div>{error}</div>
-            </div>
-          )}
-
-          <button 
-            onClick={handleUpload}
-            disabled={loading}
-            className={`button ${loading ? 'buttonSecondary' : 'buttonPrimary'} buttonLarge`}
-            style={{ width: '100%' }}
-          >
-            {loading ? (
-              <div style={{display: 'flex', alignItems: 'center', gap: 'var(--space-sm)'}}>
-                <div className="spinner"></div>
-                Uploading to Blockchain...
+                <input {...dropzone.getInputProps()} />
+                <div className="dropzoneContent">
+                  <div className="dropzoneIcon">
+                    {uploadFile ? '✅' : '📄'}
+                  </div>
+                  {uploadFile ? (
+                    <div style={{textAlign: 'center'}}>
+                      <div className="dropzoneText">File Selected: {uploadFile.name}</div>
+                      <div className="dropzoneSubtext">Size: {(uploadFile.size / 1024 / 1024).toFixed(2)} MB</div>
+                      <div className="dropzoneSubtext">Click to change file</div>
+                    </div>
+                  ) : (
+                    <div style={{textAlign: 'center'}}>
+                      <div className="dropzoneText">Drag & drop certificate file here</div>
+                      <div className="dropzoneSubtext">Supports: PDF, PNG, JPEG (Max 1MB)</div>
+                      <div className="dropzoneSubtext">Click to browse files</div>
+                    </div>
+                  )}
+                </div>
               </div>
-            ) : (
-              <>🔐 Store Certificate on Blockchain</>
+              <div className="helpText">
+                Select a digital copy of your certificate. Supported formats: PDF, PNG, JPEG with maximum size of 1MB
+              </div>
+            </div>
+
+            {/* Certificate Metadata Form */}
+            <div className="formGrid">
+              {/* Student Information */}
+              <div className="formGroup">
+                <label className="label labelRequired">Student Name</label>
+                <input
+                  type="text"
+                  value={formData.studentName}
+                  onChange={(e) => handleInputChange('studentName', e.target.value)}
+                  placeholder="Full name as on certificate"
+                  className="input"
+                  required
+                />
+                <div className="helpText">
+                  Enter the complete name exactly as it appears on your certificate
+                </div>
+              </div>
+
+              <div className="formGroup">
+                <label className="label labelRequired">Institution Name</label>
+                <input
+                  type="text"
+                  value={formData.institutionName}
+                  onChange={(e) => handleInputChange('institutionName', e.target.value)}
+                  placeholder="Name of issuing institution"
+                  className="input"
+                  required
+                />
+                <div className="helpText">
+                  Full official name of the educational institution
+                </div>
+              </div>
+
+              <div className="formGroup">
+                <label className="label labelRequired">Course/Program</label>
+                <input
+                  type="text"
+                  value={formData.courseType}
+                  onChange={(e) => handleInputChange('courseType', e.target.value)}
+                  placeholder="e.g., Bachelor of Technology"
+                  className="input"
+                  required
+                />
+                <div className="helpText">
+                  Full name of the degree, diploma, or certification program
+                </div>
+              </div>
+
+              <div className="formGroup">
+                <label className="label labelRequired">Issue Date</label>
+                <input
+                  type="date"
+                  value={formData.issueDate}
+                  onChange={(e) => handleInputChange('issueDate', e.target.value)}
+                  className="input"
+                  required
+                />
+                <div className="helpText">
+                  Official date when the certificate was issued by the institution
+                </div>
+              </div>
+
+              <div className="formGroup">
+                <label className="label">Grade/Result</label>
+                <input
+                  type="text"
+                  value={formData.grade}
+                  onChange={(e) => handleInputChange('grade', e.target.value)}
+                  placeholder="e.g., First Class, A+, 85%"
+                  className="input"
+                />
+              </div>
+
+              <div className="formGroup">
+                <label className="label labelRequired">Registration Number</label>
+                <input
+                  type="text"
+                  value={formData.registrationNumber}
+                  onChange={(e) => handleInputChange('registrationNumber', e.target.value)}
+                  placeholder="Certificate registration/roll number"
+                  className="input"
+                  required
+                />
+              </div>
+
+              <div className="formGroup">
+                <label className="label">Institution Code</label>
+                <input
+                  type="text"
+                  value={formData.institutionCode}
+                  onChange={(e) => handleInputChange('institutionCode', e.target.value)}
+                  placeholder="e.g., RANCHI_UNIVERSITY"
+                  className="input"
+                />
+              </div>
+
+              <div className="formGroup">
+                <label className="label">Certificate Type</label>
+                <select
+                  value={formData.certificateType}
+                  onChange={(e) => handleInputChange('certificateType', e.target.value)}
+                  className="select"
+                >
+                  <option value="Degree Certificate">Degree Certificate</option>
+                  <option value="Diploma Certificate">Diploma Certificate</option>
+                  <option value="Marksheet">Marksheet</option>
+                  <option value="Transcript">Transcript</option>
+                  <option value="Professional Certificate">Professional Certificate</option>
+                  <option value="Course Completion">Course Completion</option>
+                  <option value="Other">Other</option>
+                </select>
+                <div className="helpText">
+                  Select the type of certificate you are uploading for proper categorization
+                </div>
+              </div>
+            </div>
+
+            {/* Additional Data Fields */}
+            <div className="formGroup">
+              <label className="label">Additional Information (Optional)</label>
+              <div className="formRow">
+                <input
+                  type="text"
+                  placeholder="Field name (e.g., Branch)"
+                  className="input"
+                  onBlur={(e) => {
+                    if (e.target.value && e.target.nextSibling?.value) {
+                      handleAdditionalDataChange(e.target.value, e.target.nextSibling.value);
+                    }
+                  }}
+                />
+                <input
+                  type="text"
+                  placeholder="Field value (e.g., Computer Science)"
+                  className="input"
+                />
+              </div>
+              <div className="helpText">
+                Add any additional information that might be relevant for your certificate
+              </div>
+            </div>
+
+            {error && (
+              <div className="alert alertError">
+                <div className="alertContent">
+                  <div className="alertIcon">❌</div>
+                  <div className="alertText">
+                    <h4 className="alertTitle">Upload Error</h4>
+                    <p className="alertMessage">{error}</p>
+                  </div>
+                </div>
+              </div>
             )}
-          </button>
+
+            <div className="buttonGroup">
+              <button 
+                onClick={handleUpload}
+                disabled={loading}
+                className={`button ${loading ? 'buttonSecondary' : 'buttonPrimary'} buttonLarge`}
+                style={{ width: '100%' }}
+              >
+                {loading ? (
+                  <>
+                    <span className="loadingSpinner"></span>
+                    Uploading to Blockchain...
+                  </>
+                ) : (
+                  <>🔐 Store Certificate on Blockchain</>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -495,6 +525,6 @@ export const EnhancedUploadSection = ({ isAuthenticated, identity }) => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

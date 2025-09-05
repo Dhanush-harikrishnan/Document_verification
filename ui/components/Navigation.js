@@ -52,6 +52,18 @@ export const Navigation = ({ activeTab, setActiveTab }) => {
     return `${principalText.slice(0, 6)}...${principalText.slice(-6)}`
   }
 
+  const copyPrincipalToClipboard = async () => {
+    if (principal) {
+      try {
+        await navigator.clipboard.writeText(principal)
+        // You could add a toast notification here
+        console.log("Principal ID copied to clipboard")
+      } catch (error) {
+        console.error("Failed to copy principal ID:", error)
+      }
+    }
+  }
+
   return (
     <nav className={styles.navigation}>
       <div className={styles.container}>
@@ -92,21 +104,21 @@ export const Navigation = ({ activeTab, setActiveTab }) => {
                 <span className={styles.tabText}>Upload</span>
               </button>
 
-              <button
-                className={`${styles.tab} ${activeTab === "certificates" ? styles.active : ""}`}
-                onClick={() => setActiveTab("certificates")}
-              >
-                <span className={styles.tabIcon}>📋</span>
-                <span className={styles.tabText}>My Certificates</span>
-              </button>
+          <button
+            className={`${styles.tab} ${activeTab === "certificates" ? styles.active : ""}`}
+            onClick={() => setActiveTab("certificates")}
+          >
+            <span className={styles.tabIcon}>📋</span>
+            <span className={styles.tabText}>Certificates</span>
+          </button>
 
-              <button
-                className={`${styles.tab} ${activeTab === "zkp-share" ? styles.active : ""}`}
-                onClick={() => setActiveTab("zkp-share")}
-              >
-                <span className={styles.tabIcon}>🔐</span>
-                <span className={styles.tabText}>ZKP Share</span>
-              </button>
+          <button
+            className={`${styles.tab} ${activeTab === "zkp-share" ? styles.active : ""}`}
+            onClick={() => setActiveTab("zkp-share")}
+          >
+            <span className={styles.tabIcon}>🔐</span>
+            <span className={styles.tabText}>ZKP Share</span>
+          </button>
             </>
           )}
         </div>
@@ -125,7 +137,11 @@ export const Navigation = ({ activeTab, setActiveTab }) => {
                 </div>
                 <div className={styles.userText}>
                   <div className={styles.userLabel}>Authenticated</div>
-                  <div className={styles.principal} title={principal}>
+                  <div 
+                    className={styles.principal} 
+                    title={`${principal} (Click to copy)`}
+                    onClick={copyPrincipalToClipboard}
+                  >
                     {formatPrincipal(principal)}
                   </div>
                 </div>

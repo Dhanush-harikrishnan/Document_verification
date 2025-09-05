@@ -56,47 +56,110 @@ export const CertificateListSection = ({ isAuthenticated, identity }) => {
   return (
     <div className="section">
       <div className="sectionHeader">
-        <h2 className="sectionTitle">My Certificates</h2>
-        <p className="sectionSubtitle">View and manage all your certificates stored on the blockchain</p>
+        <h2 className="sectionTitle">Certificate Management Dashboard</h2>
+        <p className="sectionSubtitle">View, manage, and share all your certificates stored securely on the blockchain</p>
       </div>
       
       {loading && (
-        <div className="loading">
-          <div className="spinner"></div>
-          Loading certificates...
+        <div className="card">
+          <div className="cardContent">
+            <div className="alert alertInfo">
+              <div className="alertContent">
+                <div className="alertIcon">
+                  <span className="loadingSpinner"></span>
+                </div>
+                <div className="alertText">
+                  <h4 className="alertTitle">Loading Certificates</h4>
+                  <p className="alertMessage">Fetching your certificates from the blockchain...</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
       {error && (
         <div className="alert alertError">
-          <div>
-            <strong>Error Loading Certificates</strong>
-            <p style={{margin: 'var(--space-sm) 0 0 0'}}>{error}</p>
-            <button onClick={loadUserCertificates} className="button buttonSecondary buttonSmall" style={{marginTop: 'var(--space-md)'}}>
-              🔄 Retry
+          <div className="alertContent">
+            <div className="alertIcon">❌</div>
+            <div className="alertText">
+              <h4 className="alertTitle">Error Loading Certificates</h4>
+              <p className="alertMessage">{error}</p>
+            </div>
+          </div>
+          <div className="buttonGroup" style={{ marginTop: 'var(--space-md)' }}>
+            <button onClick={loadUserCertificates} className="button buttonSecondary">
+              🔄 Retry Loading
             </button>
           </div>
         </div>
       )}
 
       {!loading && !error && certificates.length === 0 && (
-        <div className="alert alertInfo">
-          <div>
-            <strong>No Certificates Found</strong>
-            <p style={{margin: 'var(--space-sm) 0 0 0'}}>Upload your first certificate to get started with blockchain storage and ZKP sharing.</p>
+        <div className="card">
+          <div className="cardContent">
+            <div className="alert alertInfo">
+              <div className="alertContent">
+                <div className="alertIcon">📄</div>
+                <div className="alertText">
+                  <h4 className="alertTitle">No Certificates Found</h4>
+                  <p className="alertMessage">
+                    Upload your first certificate to get started with blockchain storage and zero-knowledge proof sharing.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Getting Started Guide */}
+            <div className="section">
+              <h4 className="sectionTitle">🚀 Getting Started</h4>
+              <div className="processSteps">
+                <div className="processStep">
+                  <div className="stepNumber">1</div>
+                  <div className="stepContent">
+                    <h5>Upload Certificate</h5>
+                    <p>Go to the Upload tab and select your certificate file (PDF, PNG, JPEG)</p>
+                  </div>
+                </div>
+                
+                <div className="processStep">
+                  <div className="stepNumber">2</div>
+                  <div className="stepContent">
+                    <h5>Add Metadata</h5>
+                    <p>Fill in certificate details like student name, institution, and issue date</p>
+                  </div>
+                </div>
+                
+                <div className="processStep">
+                  <div className="stepNumber">3</div>
+                  <div className="stepContent">
+                    <h5>Store on Blockchain</h5>
+                    <p>Your certificate will be securely stored with zero-knowledge proof capabilities</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
 
       {certificates.length > 0 && (
-        <div className="list">
-          {certificates.map((cert) => (
-            <CertificateCard
-              key={cert.id}
-              certificate={cert}
-              onShare={() => handleShareCertificate(cert)}
-            />
-          ))}
+        <div className="card">
+          <div className="cardHeader">
+            <h3 className="cardTitle">📋 Your Certificates ({certificates.length})</h3>
+            <p className="cardSubtitle">Securely stored on the Internet Computer blockchain</p>
+          </div>
+          <div className="cardContent">
+            <div className="certificateGrid">
+              {certificates.map((cert) => (
+                <CertificateCard
+                  key={cert.id}
+                  certificate={cert}
+                  onShare={() => handleShareCertificate(cert)}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>
