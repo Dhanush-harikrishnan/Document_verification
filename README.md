@@ -1,22 +1,42 @@
-# Next.js Internet Computer Starter Template
+# 🔐 Enhanced Document Verification System
 
-This project provides a simple starter template for Dfinity Internet Computer using Next.js framework as frontend.
+> **🚀 New Enhanced Working Model Available!**  
+> Check out the comprehensive guide: [README_ENHANCED_WORKING_MODEL.md](./README_ENHANCED_WORKING_MODEL.md)
+
+This project provides a comprehensive document verification system built on the Internet Computer blockchain using Next.js framework as frontend with enhanced UI/UX and zero-knowledge proof capabilities.
+
+**🎯 Enhanced Working Model Features**
+
+- ✅ Document Certificate Upload & Verification
+- ✅ Zero-Knowledge Proof Generation & Sharing  
+- ✅ Internet Identity Authentication
+- ✅ Enhanced Animated UI with Shared Background System
+- ✅ Certificate Management & Analytics
+- ✅ Secure Document Sharing with Password Protection
 
 **The Most Recent Updates**
 
-- NextJS 15.2.0
+- NextJS 13.5.11 (Enhanced UI/UX)
 - DFX 0.25.0
-- NodeJS 22.12.0
+- NodeJS 18.0+
+- Zero-Knowledge Proof Implementation
+- Shared Background Animation System
+- Enhanced Authentication Flow
 
 **Backend**
 
-- A simple greeting hello world canister written in Motoko
-- ImageBucket canister written in Motoko with create image, delete image and getImageById
+- Enhanced ZKPCertificate canister with zero-knowledge proof capabilities
+- Certificate management canister with secure storage
+- Image storage canister with optimized handling
+- Internet Identity integration for decentralized authentication
 
 **Frontend**
 
-- A simple React HTML form with name input, sending it to greet canister and showing the returned result
-- An Image Upload HTML form with Pick an Image button, upload the image to image canister, loading the image back from the canister and display it using useImageObject React Hook
+- Enhanced UI with shared background animation system
+- React components with glass morphism design
+- Zero-knowledge proof sharing interface
+- Real-time certificate verification
+- Responsive design with animated elements
 
 ## Live Demo in IC Mainnet 🥳
 
@@ -24,50 +44,58 @@ https://u4gun-5aaaa-aaaah-qabma-cai.raw.ic0.app
 
 ![Screenshot](/public/demo-screenshot.png)
 
-## Quick Start (Run locally)
+## 🚀 Quick Start (Enhanced Working Model)
 
-Install:
-
-- NodeJS 18.\* or higher https://nodejs.org/en/download/
+### Prerequisites
+- NodeJS 18.0+ https://nodejs.org/en/download/
 - Internet Computer dfx CLI https://internetcomputer.org/docs/current/developer-docs/setup/install/
-- Visual Studio Code (Recommended Code Editor) https://code.visualstudio.com/Download
-- VSCode extension - Motoko (Recommended) https://marketplace.visualstudio.com/items?itemName=dfinity-foundation.vscode-motoko
+- Visual Studio Code (Recommended) https://code.visualstudio.com/Download
+- VSCode Motoko extension https://marketplace.visualstudio.com/items?itemName=dfinity-foundation.vscode-motoko
 
 ```bash
+# Install DFX
 sh -ci "$(curl -fsSL https://internetcomputer.org/install.sh)"
 ```
 
-Clone this Git repository:
+### Step-by-Step Setup
 
+Clone this repository:
 ```bash
-git clone https://github.com/dappblock/nextjs-ic-starter
+git clone https://github.com/Dhanush-harikrishnan/Document_verification.git
+cd Document_verification
+git checkout Enhanced-working-Model
 ```
 
-Open command terminal:
-Enter the commands to start dfx local server in background:
-
+Start DFX local server:
 ```bash
-cd nextjs-ic-starter
 dfx start --background
 ```
 
-Note: If you run it in MacOS, you may be asked to allow connections from dfx local server.
-
-Enter the commands to install dependencies, deploy canister and run Next.js dev server:
-
+Install dependencies and deploy:
 ```bash
 npm install
-dfx deploy --network local
+dfx deploy certificate
+dfx deploy image  
+dfx deploy zkp_certificate
+dfx deploy internet_identity
+dfx generate
+```
+
+Start the frontend:
+```bash
 npm run dev
 ```
 
-http://localhost:3000/
+🌐 **Access the application**: http://localhost:3000
 
-Cleanup - stop dfx server running in background:
+### Enhanced Features Demo
+1. **Login**: http://localhost:3000/login - Enhanced authentication
+2. **Upload**: Upload certificates with metadata
+3. **Share**: Generate zero-knowledge proofs
+4. **Verify**: Verify shared certificates
+5. **Debug**: http://localhost:3000/debug - Development tools
 
-```bash
-dfx stop
-```
+> 📖 **For detailed instructions**: See [README_ENHANCED_WORKING_MODEL.md](./README_ENHANCED_WORKING_MODEL.md)
 
 ## Project Structure
 
