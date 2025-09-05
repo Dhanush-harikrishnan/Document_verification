@@ -1,4 +1,10 @@
 type ZKProofData = text;
+type SystemStats = 
+ record {
+   activeCertificates: nat;
+   totalCertificates: nat;
+   totalSharedProofs: nat;
+ };
 type SharedProof = 
  record {
    certificateId: CertificateId;
@@ -23,6 +29,12 @@ type ShareCertificateRequest =
    proofType: text;
    recipientEmail: opt text;
  };
+type ShareAnalytics = 
+ record {
+   createdAt: int;
+   expiresAt: int;
+   viewCount: nat;
+ };
 type Result_4 = 
  variant {
    err: text;
@@ -40,11 +52,7 @@ type Result_3 =
 type Result_2 = 
  variant {
    err: text;
-   ok: record {
-         createdAt: int;
-         expiresAt: int;
-         viewCount: nat;
-       };
+   ok: ShareAnalytics;
  };
 type Result_1 = 
  variant {
@@ -106,15 +114,12 @@ type Certificate =
 service : {
   cleanupExpiredShares: () -> (nat);
   downloadDocument: (CertificateId) -> (Result_4);
+  generateBatchZKProof: (vec CertificateId, text, vec text, nat) ->
+   (Result_3);
   generateZKProof: (ShareCertificateRequest) -> (Result_3);
-  getCertificate: (CertificateId) -> (Result_1);
+  getCertificate: (CertificateId) -> (Result_1) query;
   getShareAnalytics: (text) -> (Result_2);
-  getSystemStats: () ->
-   (record {
-      activeCertificates: nat;
-      totalCertificates: nat;
-      totalSharedProofs: nat;
-    }) query;
+  getSystemStats: () -> (SystemStats) query;
   getUserCertificates: () -> (vec Certificate);
   storeCertificate: (CreateCertificateRequest) -> (Result_1);
   updateCertificate: (CertificateId, CertificateMetadata) -> (Result_1);

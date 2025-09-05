@@ -43,9 +43,7 @@ export type Result = {
   { 'err' : string };
 export type Result_1 = { 'ok' : Certificate } |
   { 'err' : string };
-export type Result_2 = {
-    'ok' : { 'expiresAt' : bigint, 'createdAt' : bigint, 'viewCount' : bigint }
-  } |
+export type Result_2 = { 'ok' : ShareAnalytics } |
   { 'err' : string };
 export type Result_3 = { 'ok' : SharedProof } |
   { 'err' : string };
@@ -57,6 +55,11 @@ export type Result_4 = {
     }
   } |
   { 'err' : string };
+export interface ShareAnalytics {
+  'expiresAt' : bigint,
+  'createdAt' : bigint,
+  'viewCount' : bigint,
+}
 export interface ShareCertificateRequest {
   'proofType' : string,
   'password' : [] | [string],
@@ -79,21 +82,23 @@ export interface SharedProof {
   'encryptedData' : [] | [string],
   'zkProof' : ZKProofData,
 }
+export interface SystemStats {
+  'totalSharedProofs' : bigint,
+  'activeCertificates' : bigint,
+  'totalCertificates' : bigint,
+}
 export type ZKProofData = string;
 export interface _SERVICE {
   'cleanupExpiredShares' : ActorMethod<[], bigint>,
   'downloadDocument' : ActorMethod<[CertificateId], Result_4>,
+  'generateBatchZKProof' : ActorMethod<
+    [Array<CertificateId>, string, Array<string>, bigint],
+    Result_3
+  >,
   'generateZKProof' : ActorMethod<[ShareCertificateRequest], Result_3>,
   'getCertificate' : ActorMethod<[CertificateId], Result_1>,
   'getShareAnalytics' : ActorMethod<[string], Result_2>,
-  'getSystemStats' : ActorMethod<
-    [],
-    {
-      'totalSharedProofs' : bigint,
-      'activeCertificates' : bigint,
-      'totalCertificates' : bigint,
-    }
-  >,
+  'getSystemStats' : ActorMethod<[], SystemStats>,
   'getUserCertificates' : ActorMethod<[], Array<Certificate>>,
   'storeCertificate' : ActorMethod<[CreateCertificateRequest], Result_1>,
   'updateCertificate' : ActorMethod<

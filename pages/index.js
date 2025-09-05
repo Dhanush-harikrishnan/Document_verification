@@ -30,16 +30,25 @@ export default function Home() {
   };
 
   return (
-    <div className={styles.container}>
-      <Navigation 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab}
-        isAuthenticated={isAuthenticated}
-      />
+    <div className="pageContainer">
+      {/* Shared Background Elements */}
+      <div className="backgroundGrid"></div>
+      <div className="gradientOrb1"></div>
+      <div className="gradientOrb2"></div>
+      <div className="gradientOrb3"></div>
+      <div className="backgroundParticles"></div>
       
-      <main className={styles.main}>
-        {renderContent()}
-      </main>
+      <div className="pageContent">
+        <Navigation 
+          activeTab={activeTab} 
+          setActiveTab={setActiveTab}
+          isAuthenticated={isAuthenticated}
+        />
+        
+        <main className={styles.main}>
+          {renderContent()}
+        </main>
+      </div>
     </div>
   );
 }

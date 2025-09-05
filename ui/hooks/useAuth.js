@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import authService from '../service/auth-service.js';
+import enhancedAuthService from '../service/enhanced-auth-service.js';
 
 export function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -11,12 +11,12 @@ export function useAuth() {
     async function initAuth() {
       try {
         setIsLoading(true);
-        const authenticated = await authService.init();
+        const authenticated = await enhancedAuthService.init();
         setIsAuthenticated(authenticated);
         
         if (authenticated) {
-          setIdentity(authService.getIdentity());
-          setPrincipal(authService.getPrincipal());
+          setIdentity(enhancedAuthService.getIdentity());
+          setPrincipal(enhancedAuthService.getPrincipal());
         }
       } catch (error) {
         console.error('Error initializing auth:', error);
@@ -31,11 +31,11 @@ export function useAuth() {
   const login = async () => {
     try {
       setIsLoading(true);
-      const success = await authService.login();
+      const success = await enhancedAuthService.login();
       if (success) {
         setIsAuthenticated(true);
-        setIdentity(authService.getIdentity());
-        setPrincipal(authService.getPrincipal());
+        setIdentity(enhancedAuthService.getIdentity());
+        setPrincipal(enhancedAuthService.getPrincipal());
       }
       return success;
     } catch (error) {
@@ -49,7 +49,7 @@ export function useAuth() {
   const logout = async () => {
     try {
       setIsLoading(true);
-      await authService.logout();
+      await enhancedAuthService.logout();
       setIsAuthenticated(false);
       setIdentity(null);
       setPrincipal(null);

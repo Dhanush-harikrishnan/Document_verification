@@ -8,14 +8,6 @@ export const idlFactory = ({ IDL }) => {
     }),
     'err' : IDL.Text,
   });
-  const ShareCertificateRequest = IDL.Record({
-    'proofType' : IDL.Text,
-    'password' : IDL.Opt(IDL.Text),
-    'fieldsToReveal' : IDL.Vec(IDL.Text),
-    'certificateId' : CertificateId,
-    'expirationHours' : IDL.Nat,
-    'recipientEmail' : IDL.Opt(IDL.Text),
-  });
   const ZKProofData = IDL.Text;
   const SharedProof = IDL.Record({
     'expiresAt' : IDL.Int,
@@ -32,6 +24,14 @@ export const idlFactory = ({ IDL }) => {
     'zkProof' : ZKProofData,
   });
   const Result_3 = IDL.Variant({ 'ok' : SharedProof, 'err' : IDL.Text });
+  const ShareCertificateRequest = IDL.Record({
+    'proofType' : IDL.Text,
+    'password' : IDL.Opt(IDL.Text),
+    'fieldsToReveal' : IDL.Vec(IDL.Text),
+    'certificateId' : CertificateId,
+    'expirationHours' : IDL.Nat,
+    'recipientEmail' : IDL.Opt(IDL.Text),
+  });
   const DocumentHash = IDL.Text;
   const CertificateMetadata = IDL.Record({
     'issueDate' : IDL.Text,
@@ -59,13 +59,16 @@ export const idlFactory = ({ IDL }) => {
     'documentContent' : IDL.Opt(IDL.Vec(IDL.Nat8)),
   });
   const Result_1 = IDL.Variant({ 'ok' : Certificate, 'err' : IDL.Text });
-  const Result_2 = IDL.Variant({
-    'ok' : IDL.Record({
-      'expiresAt' : IDL.Int,
-      'createdAt' : IDL.Int,
-      'viewCount' : IDL.Nat,
-    }),
-    'err' : IDL.Text,
+  const ShareAnalytics = IDL.Record({
+    'expiresAt' : IDL.Int,
+    'createdAt' : IDL.Int,
+    'viewCount' : IDL.Nat,
+  });
+  const Result_2 = IDL.Variant({ 'ok' : ShareAnalytics, 'err' : IDL.Text });
+  const SystemStats = IDL.Record({
+    'totalSharedProofs' : IDL.Nat,
+    'activeCertificates' : IDL.Nat,
+    'totalCertificates' : IDL.Nat,
   });
   const CreateCertificateRequest = IDL.Record({
     'documentHash' : DocumentHash,
@@ -85,20 +88,15 @@ export const idlFactory = ({ IDL }) => {
   return IDL.Service({
     'cleanupExpiredShares' : IDL.Func([], [IDL.Nat], []),
     'downloadDocument' : IDL.Func([CertificateId], [Result_4], []),
-    'generateZKProof' : IDL.Func([ShareCertificateRequest], [Result_3], []),
-    'getCertificate' : IDL.Func([CertificateId], [Result_1], []),
-    'getShareAnalytics' : IDL.Func([IDL.Text], [Result_2], []),
-    'getSystemStats' : IDL.Func(
+    'generateBatchZKProof' : IDL.Func(
+        [IDL.Vec(CertificateId), IDL.Text, IDL.Vec(IDL.Text), IDL.Nat],
+        [Result_3],
         [],
-        [
-          IDL.Record({
-            'totalSharedProofs' : IDL.Nat,
-            'activeCertificates' : IDL.Nat,
-            'totalCertificates' : IDL.Nat,
-          }),
-        ],
-        ['query'],
       ),
+    'generateZKProof' : IDL.Func([ShareCertificateRequest], [Result_3], []),
+    'getCertificate' : IDL.Func([CertificateId], [Result_1], ['query']),
+    'getShareAnalytics' : IDL.Func([IDL.Text], [Result_2], []),
+    'getSystemStats' : IDL.Func([], [SystemStats], ['query']),
     'getUserCertificates' : IDL.Func([], [IDL.Vec(Certificate)], []),
     'storeCertificate' : IDL.Func([CreateCertificateRequest], [Result_1], []),
     'updateCertificate' : IDL.Func(

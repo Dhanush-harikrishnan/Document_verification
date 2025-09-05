@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import certificateShareService from '../../ui/zkp/CertificateShareService.js';
 import styles from '../../ui/styles/Home.module.css';
 
@@ -11,14 +11,7 @@ export default function VerifyShared() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (shareId) {
-      // Auto-verify if no password is needed
-      handleVerify();
-    }
-  }, [shareId]);
-
-  const handleVerify = async () => {
+  const handleVerify = useCallback(async () => {
     if (!shareId) return;
 
     try {
@@ -43,7 +36,14 @@ export default function VerifyShared() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [shareId, password]);
+
+  useEffect(() => {
+    if (shareId) {
+      // Auto-verify if no password is needed
+      handleVerify();
+    }
+  }, [shareId, handleVerify]);
 
   const copyShareUrl = () => {
     const url = window.location.href;

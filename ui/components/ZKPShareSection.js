@@ -34,7 +34,9 @@ export const ZKPShareSection = ({ isAuthenticated, identity }) => {
   const proofTypes = [
     { value: 'ownership', label: 'Ownership Proof', description: 'Prove you own the certificate without revealing content' },
     { value: 'validity', label: 'Validity Proof', description: 'Prove the certificate is valid without revealing details' },
-    { value: 'selective', label: 'Selective Disclosure', description: 'Reveal only specific fields while hiding others' }
+    { value: 'selective', label: 'Selective Disclosure', description: 'Reveal only specific fields while hiding others' },
+    { value: 'batch', label: 'Batch Proof', description: 'Generate proof for multiple certificates simultaneously' },
+    { value: 'range', label: 'Range Proof', description: 'Prove values within ranges without revealing exact values' }
   ];
 
   const loadCertificateForSharing = async () => {

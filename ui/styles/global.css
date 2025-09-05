@@ -2,6 +2,7 @@
 
 /* Import component system */
 @import './components.css';
+@import './shared-background.css';
 
 /* ================================
    CSS CUSTOM PROPERTIES

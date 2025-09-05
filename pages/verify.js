@@ -9,27 +9,36 @@ export default function Verify() {
   const [activeTab, setActiveTab] = useState('verify');
 
   return (
-    <div className={styles.container}>
-      <Navigation 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab}
-        isAuthenticated={isAuthenticated}
-      />
+    <div className="pageContainer">
+      {/* Shared Background Elements */}
+      <div className="backgroundGrid"></div>
+      <div className="gradientOrb1"></div>
+      <div className="gradientOrb2"></div>
+      <div className="gradientOrb3"></div>
+      <div className="backgroundParticles"></div>
       
-      <main className={styles.main}>
-        <h1 className={styles.title}>
-          Document Verification
-        </h1>
-        
-        <p className={styles.description}>
-          Verify the authenticity of digital certificates
-        </p>
-
-        <VerificationSection 
-          isAuthenticated={isAuthenticated} 
-          identity={identity} 
+      <div className="pageContent">
+        <Navigation 
+          activeTab={activeTab} 
+          setActiveTab={setActiveTab}
+          isAuthenticated={isAuthenticated}
         />
-      </main>
+        
+        <main className={styles.main}>
+          <h1 className={styles.title}>
+            Document Verification
+          </h1>
+          
+          <p className={styles.description}>
+            Verify the authenticity of digital certificates
+          </p>
+
+          <VerificationSection 
+            isAuthenticated={isAuthenticated} 
+            identity={identity} 
+          />
+        </main>
+      </div>
     </div>
   );
 }

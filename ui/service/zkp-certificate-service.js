@@ -172,11 +172,11 @@ class ZKPCertificateService {
 
       const request = {
         certificateId,
-        proofType: shareOptions.proofType || 'ownership',
+        proofType: shareOptions.proofType || 'ownership', // Send as simple string
         fieldsToReveal: shareOptions.fieldsToReveal || [],
         expirationHours: shareOptions.expirationHours || 24,
-        password: shareOptions.password ? [shareOptions.password] : [],
-        recipientEmail: shareOptions.recipientEmail ? [shareOptions.recipientEmail] : []
+        password: shareOptions.password ? [shareOptions.password] : [], // Optional field: [value] or []
+        recipientEmail: shareOptions.recipientEmail ? [shareOptions.recipientEmail] : [], // Optional field: [value] or []
       };
 
       const result = await this.actor.generateZKProof(request);
@@ -206,7 +206,8 @@ class ZKPCertificateService {
           success: true, 
           isValid: true,
           proof: result.ok.proof,
-          revealedData: result.ok.revealedData
+          revealedData: result.ok.revealedData,
+          verification: result.ok.verification
         };
       } else {
         return { 
@@ -222,6 +223,101 @@ class ZKPCertificateService {
         isValid: false,
         error: error.message 
       };
+    }
+  }
+
+  // Generate batch ZK proof for multiple certificates
+  async generateBatchZKProof(certificateIds, proofType, fieldsToReveal, expirationHours = 24) {
+    try {
+      if (!this.actor) {
+        throw new Error('Service not initialized');
+      }
+
+      const result = await this.actor.generateBatchZKProof(
+        certificateIds,
+        proofType || 'batch', // Send as simple string
+        fieldsToReveal,
+        expirationHours
+      );
+      
+      if ('ok' in result) {
+        return { success: true, sharedProof: result.ok };
+      } else {
+        return { success: false, error: result.err };
+      }
+    } catch (error) {
+      console.error('Error generating batch ZK proof:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Get enhanced analytics for shared proofs
+  async getEnhancedShareAnalytics(shareId) {
+    try {
+      if (!this.actor) {
+        throw new Error('Service not initialized');
+      }
+
+      const result = await this.actor.getEnhancedShareAnalytics(shareId);
+      
+      if ('ok' in result) {
+        return { success: true, analytics: result.ok };
+      } else {
+        return { success: false, error: result.err };
+      }
+    } catch (error) {
+      console.error('Error getting enhanced analytics:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Get ZK proof system statistics
+  async getZKProofSystemStats() {
+    try {
+      if (!this.actor) {
+        throw new Error('Service not initialized');
+      }
+
+      const stats = await this.actor.getZKProofSystemStats();
+      return { success: true, stats };
+    } catch (error) {
+      console.error('Error getting ZK proof system stats:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Verify range proof
+  async verifyRangeProof(shareId, fieldName, minValue, maxValue) {
+    try {
+      if (!this.actor) {
+        throw new Error('Service not initialized');
+      }
+
+      const result = await this.actor.verifyRangeProof(shareId, fieldName, minValue, maxValue);
+      
+      if ('ok' in result) {
+        return { success: true, isValid: result.ok };
+      } else {
+        return { success: false, error: result.err };
+      }
+    } catch (error) {
+      console.error('Error verifying range proof:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Perform system maintenance
+  async performMaintenance() {
+    try {
+      if (!this.actor) {
+        throw new Error('Service not initialized');
+      }
+
+      const result = await this.actor.performMaintenance();
+      return { success: true, result };
+    } catch (error) {
+      console.error('Error performing maintenance:', error);
+      return { success: false, error: error.message };
     }
   }
 
