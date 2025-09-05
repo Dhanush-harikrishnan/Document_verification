@@ -104,14 +104,6 @@ export const Navigation = ({ activeTab, setActiveTab }) => {
                 <span className={styles.tabText}>Upload</span>
               </button>
 
-              <button
-                className={`${styles.tab} ${activeTab === "bulk-upload" ? styles.active : ""}`}
-                onClick={() => setActiveTab("bulk-upload")}
-              >
-                <span className={styles.tabIcon}>📊</span>
-                <span className={styles.tabText}>Bulk Upload</span>
-              </button>
-
           <button
             className={`${styles.tab} ${activeTab === "certificates" ? styles.active : ""}`}
             onClick={() => setActiveTab("certificates")}
