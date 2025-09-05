@@ -3,6 +3,7 @@ import { useAuth } from '../ui/hooks/useAuth.js';
 import { Navigation } from '../ui/components/Navigation.js';
 import { VerificationSection } from '../ui/components/VerificationSection.js';
 import { EnhancedUploadSection } from '../ui/components/EnhancedUploadSection.js';
+import { BulkUploadSection } from '../ui/components/BulkUploadSection.js';
 import { CertificateListSection } from '../ui/components/CertificateListSection.js';
 import { ZKPShareSection } from '../ui/components/ZKPShareSection.js';
 import { ZKPVerifySection } from '../ui/components/ZKPVerifySection.js';
@@ -20,6 +21,8 @@ export default function Home() {
         return <ZKPVerifySection />;
       case 'upload':
         return <EnhancedUploadSection isAuthenticated={isAuthenticated} identity={identity} />;
+      case 'bulk-upload':
+        return <BulkUploadSection isAuthenticated={isAuthenticated} identity={identity} />;
       case 'certificates':
         return <CertificateListSection isAuthenticated={isAuthenticated} identity={identity} />;
       case 'zkp-share':
